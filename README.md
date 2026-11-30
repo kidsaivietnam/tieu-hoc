@@ -1,10 +1,15 @@
-# Góc học tập tiểu học
+# KidsAI Việt Nam – Góc học tập tiểu học
 
 Video bài học có giọng cô giáo và phiếu luyện tập tự chấm, xếp theo mục lục SGK tiểu học bộ **Kết nối tri thức với cuộc sống**, giúp bé học bằng hình ảnh.
 
-- Trang chính: https://devk2x.github.io/goc-hoc-tap-tieu-hoc/ (chọn lớp)
+- Trang chính: https://devk2x.github.io/kidsaivietnam-tieu-hoc/ (chọn lớp)
 - Mỗi lớp một thư mục: `lop1/` … `lop5/`. Hiện có `lop5/`.
 - Trong mỗi lớp: `index.html` (kệ sách → chủ đề → bài), `data/mucluc.js` (mục lục SGK), `data/lessons.js` (bài đã làm), `videos/`.
 - Thêm lớp mới: chép `lop5/index.html`, viết `data/mucluc.js` của lớp đó, bật ô lớp trong `index.html` ở gốc.
 
 Nội dung do phụ huynh soạn cùng Claude để bé ôn bài ở nhà; lời giải đối chiếu với SGK.
+
+## Ghi công
+- Nội dung bám SGK **Kết nối tri thức với cuộc sống** (NXB Giáo dục Việt Nam). Không chép bài đọc, hình hay trang sách; hình minh hoạ và lời giảng tự soạn.
+- Giọng đọc: mô hình Piper `vi_VN-vais1000-medium`, huấn luyện từ bộ dữ liệu VAIS-1000 (giấy phép CC BY 4.0).
+- Font: Be Vietnam Pro (SIL Open Font License).
