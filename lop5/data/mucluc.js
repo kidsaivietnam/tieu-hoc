@@ -1,4 +1,5 @@
-/* Mục lục SGK lớp 5 – bộ Kết nối tri thức với cuộc sống (bộ dùng chung toàn quốc từ năm học 2026–2027).
+/* Nguồn mục lục: SGK KNTT lớp 5 (NXB Giáo dục Việt Nam), tổng hợp và đối chiếu qua loigiaihay.com và vietjack.com (11/2026).
+   Mục lục SGK lớp 5 – bộ Kết nối tri thức với cuộc sống (bộ dùng chung toàn quốc từ năm học 2026–2027).
    Thêm môn mới: thêm 1 phần tử vào MUCLUC. id bài: <mon>-<so bai> (vd toan-24, tv1-9, tv2-3). */
 window.MUCLUC = [
  {id:"toan", ngan:"Toán", ten:"Toán 5", mau:"#1f6fd6", chude:[

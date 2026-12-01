@@ -9,7 +9,10 @@ Video bài học có giọng cô giáo và phiếu luyện tập tự chấm, x�
 
 Nội dung do phụ huynh soạn cùng Claude để bé ôn bài ở nhà; lời giải đối chiếu với SGK.
 
-## Ghi công
+## Ghi công và nguồn
+- Mục lục bài: SGK KNTT lớp 5, tổng hợp và đối chiếu qua loigiaihay.com và vietjack.com.
+- Đề và lời giải bài lấy từ SGK được đối chiếu với VietJack (vietjack.com/toan-5-kn); nguồn của từng bài ghi trong trường `nguon` và hiện ở đầu trang bài.
+- Phiếu thực hành: câu hỏi tự soạn theo yêu cầu cần đạt; đáp án tính lại bằng máy.
 - Nội dung bám SGK **Kết nối tri thức với cuộc sống** (NXB Giáo dục Việt Nam). Không chép bài đọc, hình hay trang sách; hình minh hoạ và lời giảng tự soạn.
 - Giọng đọc: mô hình Piper `vi_VN-vais1000-medium`, huấn luyện từ bộ dữ liệu VAIS-1000 (giấy phép CC BY 4.0).
 - Font: Be Vietnam Pro (SIL Open Font License).

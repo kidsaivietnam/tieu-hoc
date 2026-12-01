@@ -4,7 +4,7 @@
              {t:"so", q, a:<số>, dv:"đơn vị", g, e}   (con gõ 27,5 hay 27.5 đều được) */
 window.LESSONS = [
  {id:"toan-tong-hieu-ca-chem", bai:"toan-24", ten:"Luyện tập chung – bài 3, 4 trang 89 (bản đồ, cá chẽm)",
-  nguon:"SGK Toán 5 tập 1 (KNTT), Bài 24 Luyện tập chung, trang 89. Dạng toán tổng – hiệu đã học ở Toán 4 (Bài 25).",
+  nguon:"SGK Toán 5 tập 1 (KNTT), Bài 24 Luyện tập chung, trang 89. Dạng toán tổng – hiệu đã học ở Toán 4 (Bài 25). Đối chiếu đề và lời giải: VietJack (vietjack.com/toan-5-kn).",
   video:"videos/toan5-tong-hieu-ca-chem.mp4", poster:"videos/toan5-tong-hieu-ca-chem.jpg",
   hoc:["Vẽ sơ đồ: số lớn dài hơn số bé đúng bằng phần hiệu.",
        "Số bé = (Tổng − Hiệu) : 2",
@@ -26,7 +26,7 @@ window.LESSONS = [
    {t:"so", q:"Bạn Việt gấp đôi tấm bản đồ, rồi gấp đôi thêm lần nữa (như hình trong sách). Diện tích hình chữ nhật nhỏ là bao nhiêu đề-xi-mét vuông?", a:1.55925, dv:"dm²",
     g:"Gấp đôi 2 lần thì tấm bản đồ chia thành mấy phần bằng nhau?", e:"Gấp đôi 2 lần được 4 phần bằng nhau: 6,237 : 4 = 1,55925 (dm²)."}]},
  {id:"kh-13", bai:"kh-13", ten:"Sinh sản ở thực vật có hoa",
-  nguon:"Theo trang SGK con gửi (Hình 3, 4, 7, 8)",
+  nguon:"SGK Khoa học 5 (KNTT) Bài 13 Sinh sản ở thực vật có hoa – theo trang sách (Hình 3, 4, 7, 8); câu hỏi tự soạn.",
   hoc:["Hoa là cơ quan sinh sản của thực vật có hoa: đài, cánh, nhị, nhuỵ.",
        "Nhị chứa tế bào sinh dục đực; nhuỵ chứa tế bào sinh dục cái.",
        "Hoa đơn tính chỉ có nhị hoặc nhuỵ (bí ngô); hoa lưỡng tính có cả hai (bưởi).",
