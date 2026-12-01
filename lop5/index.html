@@ -63,6 +63,26 @@ button.btn{background:var(--acc);border-color:var(--acc);color:#fff;text-align:c
 .ans input{font-family:inherit;font-weight:700;font-size:18px;min-height:48px;width:160px;border-radius:12px;border:2px solid var(--line);padding:6px 12px;background:var(--card);color:var(--ink)}
 .ans input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .fb{margin-top:10px;font-weight:700}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}.fb .e{display:block;font-weight:500;color:var(--ink)}
+.o.sel{border-color:var(--acc);background:light-dark(#eef4ff,#232a38)}
+.ghinho{background:light-dark(#fff6d6,#2b2614);border-left:6px solid var(--star);border-radius:12px;padding:12px 16px;margin:6px 0 12px}
+.ghinho b{display:block;margin-bottom:4px}.ghinho ul{margin:0;padding-left:1.2em}.ghinho li{margin:3px 0;font-size:16px}
+.levels{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin:6px 0 12px}
+.lv{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;min-height:64px}
+.lv b{display:block;font-size:18px}.lv span{font-size:13px;color:var(--mut)}.lv .best{color:var(--star);font-size:13px;font-weight:800}
+.lv[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.lv.de b{color:#16a05d}.lv.vua b{color:#1f6fd6}.lv.kho b{color:#d9412f}.lv.th b{color:#8e5ed6}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:4px 0 8px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-weight:700;min-height:44px;cursor:pointer}.sw input{width:22px;height:22px}
+.timer{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:8px 14px;margin:10px 0;font-weight:800}
+.timer .t{font-size:24px;font-variant-numeric:tabular-nums}.timer.low{border-color:var(--bad)}.timer.low .t{color:var(--bad)}
+.q .lvtag{font-size:12px;font-weight:800;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle;color:#fff}
+.lvtag.de{background:#16a05d}.lvtag.vua{background:#1f6fd6}.lvtag.kho{background:#d9412f}
+.ans label{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.ans input.sm{width:110px}
+.seq{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.seq .o{min-width:90px;text-align:center}.seq .o[disabled]{opacity:.35}
+.chosen{min-height:40px;font-weight:800;margin:4px 0;color:var(--acc)}
+.dsbtn{display:flex;gap:8px}.dsbtn .o{flex:1;text-align:center}
+.result{font-size:20px;font-weight:800}.small{font-size:13px;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){.book{transition:none}.book:hover{transform:none}}
 @media(max-width:600px){.row .no{width:48px}.book{flex-basis:104px;font-size:16px}}
 </style>
@@ -73,75 +93,228 @@ button.btn{background:var(--acc);border-color:var(--acc);color:#fff;text-align:c
 <script src="data/lessons.js"></script>
 <script>
 {
-const app=document.getElementById('app');
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const M=window.MUCLUC||[],L=window.LESSONS||[];
-const store={get(k){try{return JSON.parse(localStorage.getItem('g5-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('g5-'+k,JSON.stringify(v))}catch(e){}}};
-const byBai={},byCd={};
-L.forEach(l=>{if(l.bai)(byBai[l.bai]=byBai[l.bai]||[]).push(l);if(l.chude)(byCd[l.chude]=byCd[l.chude]||[]).push(l)});
-const subjOf=l=>M.find(s=>(l.bai||l.chude).startsWith(s.id+'-'));
-const tags=l=>(l.video?'<span class="tag">Video</span>':'')+(l.luyen&&l.luyen.length?'<span class="tag soft">Luyện tập</span>':'');
-function home(){
-  app.innerHTML=`<h1>Góc học tập lớp 5</h1><p class="sub">Theo SGK <b>Kết nối tri thức với cuộc sống</b>. Chọn cuốn sách, mở chủ đề, chọn bài để xem video và luyện tập.</p>
-  <nav class="shelf" aria-label="Chọn môn">${M.map(s=>{const n=L.filter(l=>subjOf(l)===s).length;
-   return `<button class="book" style="background:${s.mau}" data-go="${s.id}"><span>${esc(s.ten)}</span><span class="n">${n?n+' bài đã có':'Chưa có bài'}</span></button>`}).join('')}</nav>
-  <section class="panel"><h2>Bài mới làm</h2>${L.length?L.slice().reverse().map(l=>{const s=subjOf(l);
-   return `<a class="row has" style="--c:${s?s.mau:'#1f6fd6'}" href="#l-${l.id}"><span class="no">${esc(s?s.ngan:'')}</span><span>${esc(l.ten)}</span>${tags(l)}</a>`}).join(''):'<p class="empty">Chưa có bài nào.</p>'}
-  <p class="hint">Muốn thêm bài: chụp trang SGK gửi Claude, nói “làm video bài này”.</p></section>`;
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M = window.MUCLUC || [], L = window.LESSONS || [];
+const store = {get(k){try{return JSON.parse(localStorage.getItem('g5-'+k))}catch(e){return null}}, set(k,v){try{localStorage.setItem('g5-'+k, JSON.stringify(v))}catch(e){}}};
+const byBai = {}, byCd = {};
+L.forEach(l => { if (l.bai) (byBai[l.bai] = byBai[l.bai] || []).push(l); if (l.chude) (byCd[l.chude] = byCd[l.chude] || []).push(l); });
+const subjOf = id => M.find(s => id.startsWith(s.id + '-'));
+const tags = l => (l.video ? '<span class="tag">Video</span>' : '') + (l.luyen && l.luyen.length ? '<span class="tag soft">Luyện tập</span>' : '');
+
+/* ---------- Ngân hàng câu hỏi theo chủ đề (môn có thư mục data/<mon>5/) ---------- */
+const BANK = {toan: 'data/toan5/'};
+const cache = {};
+function cdOfBai(s, n) { let k = 0; for (let i = 0; i < s.chude.length; i++) { k += s.chude[i][1].length; if (n <= k) return i + 1; } return 0; }
+function loadCd(mon, cd) {
+  const url = BANK[mon] + 'cd' + String(cd).padStart(2, '0') + '.json';
+  return cache[url] = cache[url] || fetch(url).then(r => { if (!r.ok) throw 0; return r.json(); });
 }
-function subject(s){
-  let k=0;
-  app.innerHTML=`<a class="back" href="#">‹ Kệ sách</a><h1 style="color:${s.mau}">${esc(s.ten)}</h1>
-  <section class="panel">${s.chude.map((cd,ci)=>{const [ten,bais]=cd;const cdId=s.id+'-'+(ci+1);
-   const rows=bais.map(b=>{k++;const ls=byBai[s.id+'-'+k]||[];const l=ls[0];
-    return l?`<a class="row has" style="--c:${s.mau}" href="#l-${l.id}"><span class="no">Bài ${k}</span><span>${esc(b)}</span>${tags(l)}</a>`
-            :`<div class="row" style="--c:${s.mau}"><span class="no">Bài ${k}</span><span>${esc(b)}</span></div>`}).join('');
-   const ex=(byCd[cdId]||[]).map(l=>`<a class="row has" style="--c:${s.mau}" href="#l-${l.id}"><span class="no">Thêm</span><span class="extra">${esc(l.ten)}</span>${tags(l)}</a>`).join('');
-   const done=bais.filter((b,i)=>byBai[s.id+'-'+(k-bais.length+i+1)]).length+(byCd[cdId]||[]).length;
-   return `<details ${done?'open':''}><summary>${esc(ten)}<span class="cnt">${done?done+' đã có · ':''}${bais.length} bài</span></summary>${rows}${ex}</details>`}).join('')}
-  <p class="hint">Bài chưa có màu là bài chưa làm. Chụp trang SGK của bài đó gửi Claude để làm video và phiếu luyện tập.</p></section>`;
+/* Số câu và thời gian theo mức (lớp 5, 10–11 tuổi) */
+const LV = {de: {ten: 'Dễ', n: 10, ph: 10}, vua: {ten: 'Vừa', n: 10, ph: 15}, kho: {ten: 'Khó', n: 6, ph: 15}, th: {ten: 'Tổng hợp', n: 12, ph: 20, mix: {de: 4, vua: 5, kho: 3}}};
+const fmt = x => { let [i, f] = String(Math.round(x * 1e6) / 1e6).split('.'); if (i.replace('-', '').length >= 4) i = i.replace(/\B(?=(\d{3})+(?!\d))/g, ' '); return f ? i + ',' + f : i; };
+const pickN = (arr, n) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const num = v => { v = String(v).trim().replace(/\s/g, '').replace(',', '.'); return v === '' ? NaN : Number(v); };
+function parsePs(v) {
+  v = String(v).trim().replace(/\s+/g, ' ');
+  let m = v.match(/^(\d+) (\d+)\/(\d+)$/); if (m) return [ +m[1] * +m[3] + +m[2], +m[3] ];
+  m = v.match(/^(\d+)\s*\/\s*(\d+)$/); if (m) return [ +m[1], +m[2] ];
+  m = v.match(/^\d+$/); if (m) return [ +v, 1 ];
+  return null;
 }
-function lesson(l){
-  const s=subjOf(l)||{mau:'#1f6fd6',ten:'',id:''};const saved=store.get(l.id)||{};
-  app.innerHTML=`<a class="back" href="#${s.id}">‹ ${esc(s.ten)}</a><h1 style="color:${s.mau}">${esc(l.ten)}</h1><p class="sub">${esc(l.nguon||'')}</p>
-  ${l.video?`<video class="vid" controls playsinline preload="metadata" ${l.poster?`poster="${esc(l.poster)}"`:''} id="v"></video>`:'<p class="empty">Bài này chưa có video.</p>'}
-  ${l.hoc?`<section class="panel"><h2>Em đã học</h2><ul class="learn">${l.hoc.map(h=>`<li>${esc(h)}</li>`).join('')}</ul></section>`:''}
-  ${l.luyen?`<section class="panel"><h2>Luyện tập</h2><div class="score"><span class="stars" id="st"></span><span id="sc"></span>
-   <button class="btn ghost" id="redo" style="margin-left:auto">Làm lại</button></div><div id="qs"></div></section>`:''}`;
-  if(l.video){const v=document.getElementById('v');
-    fetch(l.video).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{v.src=URL.createObjectURL(b)}).catch(()=>{v.src=l.video});}
-  if(!l.luyen)return;
-  const st=saved.st||{};const qs=document.getElementById('qs');
-  const num=x=>parseFloat(String(x).trim().replace(/\s/g,'').replace(',','.'));
-  const show=x=>String(x).replace('.',',');
-  function score(){const n=l.luyen.length,ok=Object.values(st).filter(v=>v===1).length;
-    const stars=Math.round(ok/n*5);document.getElementById('st').innerHTML='★'.repeat(stars)+'<i>'+'★'.repeat(5-stars)+'</i>';
-    document.getElementById('sc').textContent=`Đúng ${ok}/${n}`;store.set(l.id,{st});}
-  function render(){qs.innerHTML=l.luyen.map((q,i)=>{const r=st[i];
-    const head=`<p>Câu ${i+1}. ${esc(q.q)}</p>`;
-    const body=q.t==='mc'?`<div class="opts">${q.o.map((o,j)=>`<button class="o" data-q="${i}" data-j="${j}">${esc(o)}</button>`).join('')}</div>`
-      :`<div class="ans"><input id="in${i}" inputmode="decimal" autocomplete="off" aria-label="Đáp án câu ${i+1}" placeholder="Nhập số">${q.dv?`<span>${esc(q.dv)}</span>`:''}<button class="btn" data-q="${i}" data-chk="1">Kiểm tra</button></div>`;
-    return `<div class="q ${r===1?'ok':r===0?'no':''}" id="q${i}">${head}${body}<div class="fb" id="fb${i}"></div></div>`}).join('');
-    l.luyen.forEach((q,i)=>{if(st[i]===1)feedback(i,true)});score();}
-  function feedback(i,ok){const q=l.luyen[i],fb=document.getElementById('fb'+i),box=document.getElementById('q'+i);
-    box.className='q '+(ok?'ok':'no');fb.className='fb '+(ok?'ok':'no');
-    fb.innerHTML=ok?`Đúng rồi! <span class="e">${esc(q.e||'')}</span>`:`Chưa đúng, thử lại nhé. <span class="e">Gợi ý: ${esc(q.g||'Đọc lại đề bài.')}</span>`;
-    if(ok&&q.t==='mc')box.querySelectorAll('button.o')[q.a].classList.add('pick-ok');
-    if(ok&&q.t==='so'){const inp=document.getElementById('in'+i);if(!inp.value)inp.value=show(q.a)}}
-  qs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.q,q=l.luyen[i];if(st[i]===1)return;
-    let ok;if(q.t==='mc'){ok=+b.dataset.j===q.a;if(!ok)b.classList.add('pick-no')}
-    else{const v=num(document.getElementById('in'+i).value);if(isNaN(v))return;ok=Math.abs(v-q.a)<1e-6}
-    st[i]=ok?1:(st[i]===undefined?0:st[i]);feedback(i,ok);score();});
-  qs.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.target.parentNode.querySelector('button').click()}});
-  document.getElementById('redo').addEventListener('click',()=>{for(const k in st)delete st[k];render()});
-  render();
+function dapAn(q) {
+  switch (q.t) {
+    case 'mc': return q.o[q.a];
+    case 'ds': return q.a ? 'Đúng' : 'Sai';
+    case 'so': return fmt(q.a) + (q.dv ? ' ' + q.dv : '');
+    case 'ps': return q.a[0] + '/' + q.a[1];
+    case 'nhieu': return q.o.map((o, i) => o + ': ' + fmt(q.a[i])).join('; ');
+    case 'xep': return q.a.map(i => q.o[i]).join(' < ');
+  }
 }
-function route(){const h=location.hash.slice(1);window.scrollTo(0,0);
-  if(h.startsWith('l-')){const l=L.find(x=>x.id===h.slice(2));if(l)return lesson(l)}
-  const s=M.find(x=>x.id===h);if(s)return subject(s);home();}
-app.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go});
-window.addEventListener('hashchange',route);route();
+function cham(q, v) {   // v: câu trả lời đã thu; trả về true/false/null (chưa trả lời)
+  if (v == null || v === '' || (Array.isArray(v) && !v.length)) return null;
+  switch (q.t) {
+    case 'mc': return v === q.a;
+    case 'ds': return v === q.a;
+    case 'so': { const x = num(v); return isNaN(x) ? null : Math.abs(x - q.a) < 1e-6; }
+    case 'ps': { const p = parsePs(v); if (!p || !p[1]) return null; if (p[0] * q.a[1] !== q.a[0] * p[1]) return false;
+                 if (q.mau) return p[1] === q.mau; if (q.tg) return gcd(p[0], p[1]) === 1; return true; }
+    case 'nhieu': { if (v.some(x => isNaN(num(x)))) return null; return v.every((x, i) => Math.abs(num(x) - q.a[i]) < 1e-6); }
+    case 'xep': return v.length < q.o.length ? null : v.every((x, i) => x === q.a[i]);
+  }
 }
+
+/* ---------- Trang chủ ---------- */
+function home() {
+  app.innerHTML = `<h1>Góc học tập lớp 5</h1><p class="sub">Theo SGK <b>Kết nối tri thức với cuộc sống</b>. Chọn cuốn sách, mở chủ đề, chọn bài để học và làm bài tập. <a href="../">‹ Chọn lớp khác</a></p>
+  <nav class="shelf" aria-label="Chọn môn">${M.map(s => {
+    const n = BANK[s.id] ? s.chude.reduce((a, c) => a + c[1].length, 0) : L.filter(l => subjOf(l.bai || l.chude) === s).length;
+    return `<button class="book" style="background:${s.mau}" data-go="${s.id}"><span>${esc(s.ten)}</span><span class="n">${n ? n + ' bài có bài tập' : 'Chưa có bài'}</span></button>`; }).join('')}</nav>
+  <section class="panel"><h2>Bài có video</h2>${L.filter(l => l.video).map(l => { const s = subjOf(l.bai || l.chude);
+    return `<a class="row has" style="--c:${s ? s.mau : '#1f6fd6'}" href="#l-${l.bai || l.id}"><span class="no">${esc(s ? s.ngan : '')}</span><span>${esc(l.ten)}</span>${tags(l)}</a>`; }).join('') || '<p class="empty">Chưa có video.</p>'}
+  <p class="hint">Muốn thêm bài: chụp trang SGK gửi Claude.</p></section>`;
+}
+
+/* ---------- Danh sách bài của một môn ---------- */
+function ghiNhoBox(cd) { return `<div class="ghinho"><b>Điểm cần ghi nhớ – ${esc(cd.ten)}</b><ul>${cd.ghinho.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>`; }
+function stars(n) { return n == null ? '' : '★'.repeat(n) + '<i>' + '★'.repeat(5 - n) + '</i>'; }
+function subject(s) {
+  let k = 0; const bank = !!BANK[s.id];
+  app.innerHTML = `<a class="back" href="#">‹ Kệ sách</a><h1 style="color:${s.mau}">${esc(s.ten)}</h1>
+  ${bank ? '<p class="sub">Mỗi bài có bài tập 3 mức Dễ – Vừa – Khó và Tổng hợp. Mở chủ đề để xem điểm cần ghi nhớ.</p>' : ''}
+  <section class="panel">${s.chude.map((cd, ci) => { const [ten, bais] = cd; const cdId = s.id + '-' + (ci + 1);
+    const rows = bais.map(b => { k++; const id = s.id + '-' + k; const l = (byBai[id] || [])[0]; const best = store.get('best-' + id);
+      const has = bank || l;
+      return has ? `<a class="row has" style="--c:${s.mau}" href="#l-${id}"><span class="no">Bài ${k}</span><span>${esc(b)}</span>${l && l.video ? '<span class="tag">Video</span>' : ''}${best != null ? `<span class="stars" style="font-size:15px">${stars(best)}</span>` : ''}</a>`
+                 : `<div class="row" style="--c:${s.mau}"><span class="no">Bài ${k}</span><span>${esc(b)}</span></div>`; }).join('');
+    const ex = (byCd[cdId] || []).map(l => `<a class="row has" style="--c:${s.mau}" href="#l-${l.id}"><span class="no">Thêm</span><span>${esc(l.ten)}</span>${tags(l)}</a>`).join('');
+    return `<details data-cd="${ci + 1}"><summary>${esc(ten)}<span class="cnt">${bais.length} bài</span></summary><div class="gn"></div>${rows}${ex}</details>`; }).join('')}
+  <p class="hint">${bank ? 'Sao vàng là điểm cao nhất con đạt ở bài đó (lưu trên máy này).' : 'Bài chưa có màu là bài chưa làm.'}</p></section>`;
+  if (bank) app.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => {
+    if (!d.open || d.dataset.ok) return; d.dataset.ok = 1;
+    loadCd(s.id, +d.dataset.cd).then(cd => { d.querySelector('.gn').innerHTML = ghiNhoBox(cd); }).catch(() => {});
+  }));
+}
+
+/* ---------- Trang bài ---------- */
+function videoHtml(l) { return l && l.video ? `<video class="vid" controls playsinline preload="metadata" ${l.poster ? `poster="${esc(l.poster)}"` : ''} id="v"></video>` : ''; }
+function attachVideo(l) { if (!l || !l.video) return; const v = document.getElementById('v');
+  fetch(l.video).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { v.src = URL.createObjectURL(b); }).catch(() => { v.src = l.video; }); }
+
+function lesson(id) {
+  const s = subjOf(id) || {mau: '#1f6fd6', ten: '', id: ''};
+  const m = id.match(/^([a-z0-9]+)-(\d+)$/);
+  const l = (byBai[id] || [])[0] || L.find(x => x.id === id);
+  if (m && BANK[m[1]]) return bankLesson(s, +m[2], l);
+  if (l) return oldLesson(s, l);
+  home();
+}
+
+function bankLesson(s, n, l) {
+  const cdN = cdOfBai(s, n); let k = 0, ten = '';
+  s.chude.forEach(c => c[1].forEach(b => { k++; if (k === n) ten = b; }));
+  app.innerHTML = `<a class="back" href="#${s.id}">‹ ${esc(s.ten)}</a><h1 style="color:${s.mau}">Bài ${n}. ${esc(ten)}</h1>
+  <p class="sub" id="src">Đang tải bài…</p>${videoHtml(l)}<div id="body"></div>`;
+  attachVideo(l);
+  loadCd(s.id, cdN).then(cd => {
+    const b = cd.bai[String(n)];
+    document.getElementById('src').textContent = 'Nguồn: bài tập tự soạn theo yêu cầu cần đạt của bài trong SGK Toán 5 (KNTT); đáp án đã kiểm bằng máy.' + (l && l.nguon ? ' ' + l.nguon : '');
+    const hoc = b.hoc && b.hoc.length ? b.hoc : cd.ghinho;
+    document.getElementById('body').innerHTML = `
+      <section class="panel"><h2>Em đã học</h2><ul class="learn">${hoc.map(h => `<li>${esc(h)}</li>`).join('')}</ul>${ghiNhoBox(cd)}</section>
+      <section class="panel"><h2>Thực hành</h2>
+        <div class="levels" role="group" aria-label="Chọn mức">${Object.entries(LV).map(([key, v]) => { const best = store.get('best-' + s.id + '-' + n + '-' + key);
+          return `<button class="lv ${key}" data-lv="${key}" aria-pressed="false"><b>${v.ten}</b><span>${v.n} câu · ${v.ph} phút</span>${best != null ? `<div class="best">${'★'.repeat(best)}${'☆'.repeat(5 - best)}</div>` : ''}</button>`; }).join('')}</div>
+        <div class="bar"><label class="sw"><input type="checkbox" id="tm"> Đếm thời gian (làm bài kiểm tra)</label>
+          <button class="btn" id="go">Bắt đầu</button></div>
+        <p class="small" id="modeNote"></p>
+        <div id="quiz"></div></section>`;
+    const tm = document.getElementById('tm'); tm.checked = !!store.get('timer');
+    let lv = store.get('lv') || 'de';
+    const note = () => { document.getElementById('modeNote').textContent = tm.checked
+      ? `Chế độ kiểm tra: có ${LV[lv].ph} phút, làm xong bấm "Nộp bài" (hết giờ tự nộp), rồi xem đáp án và lời giải.`
+      : 'Chế độ luyện tập: làm câu nào biết đúng sai ngay câu đó, sai thì có gợi ý để làm lại.'; };
+    const mark = () => app.querySelectorAll('.lv').forEach(x => x.setAttribute('aria-pressed', x.dataset.lv === lv));
+    mark(); note();
+    app.querySelector('.levels').addEventListener('click', e => { const x = e.target.closest('.lv'); if (!x) return; lv = x.dataset.lv; store.set('lv', lv); mark(); note(); });
+    tm.addEventListener('change', () => { store.set('timer', tm.checked); note(); });
+    document.getElementById('go').addEventListener('click', () => {
+      const cfg = LV[lv];
+      let qs = cfg.mix ? Object.entries(cfg.mix).flatMap(([k2, c]) => pickN(b[k2], c).map(q => ({...q, lv: k2}))) : pickN(b[lv], cfg.n).map(q => ({...q, lv}));
+      if (cfg.mix) qs = pickN(qs, qs.length);
+      runQuiz(document.getElementById('quiz'), qs, {test: tm.checked, phut: cfg.ph, key: s.id + '-' + n + '-' + lv, keyBai: s.id + '-' + n});
+      document.getElementById('go').textContent = 'Làm đề khác';
+      document.getElementById('quiz').scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+  }).catch(() => { document.getElementById('src').textContent = 'Chưa tải được bài tập. Kiểm tra mạng rồi mở lại trang.'; });
+}
+
+/* ---------- Chạy một đề ---------- */
+let timerId = null;
+function runQuiz(box, qs, opt) {
+  clearInterval(timerId);
+  const ans = qs.map(() => null), state = qs.map(() => null);  // state: true/false sau khi chấm
+  let done = false; const t0 = Date.now();
+  const body = (q, i) => {
+    const lvt = q.lv ? `<span class="lvtag ${q.lv}">${LV[q.lv].ten}</span>` : '';
+    let h = `<p>Câu ${i + 1}. ${esc(q.q)}${lvt}</p>`;
+    if (q.t === 'mc') h += `<div class="opts">${q.o.map((o, j) => `<button class="o" data-i="${i}" data-v="${j}">${esc(o)}</button>`).join('')}</div>`;
+    else if (q.t === 'ds') h += `<div class="dsbtn"><button class="o" data-i="${i}" data-v="1">Đúng</button><button class="o" data-i="${i}" data-v="0">Sai</button></div>`;
+    else if (q.t === 'so') h += `<div class="ans"><input id="in${i}" inputmode="decimal" autocomplete="off" placeholder="Nhập số" aria-label="Đáp án câu ${i + 1}">${q.dv ? `<span>${esc(q.dv)}</span>` : ''}${opt.test ? '' : `<button class="btn" data-chk="${i}">Kiểm tra</button>`}</div>`;
+    else if (q.t === 'ps') h += `<div class="ans"><input id="in${i}" autocomplete="off" placeholder="vd 3/4" aria-label="Phân số câu ${i + 1}">${opt.test ? '' : `<button class="btn" data-chk="${i}">Kiểm tra</button>`}</div><p class="small">Viết phân số dạng tử/mẫu, ví dụ 3/4${q.tg ? ' (tối giản)' : ''}.</p>`;
+    else if (q.t === 'nhieu') h += `<div class="ans">${q.o.map((o, j) => `<label>${esc(o)} <input class="sm" id="in${i}_${j}" inputmode="decimal" autocomplete="off"></label>`).join('')}${opt.test ? '' : `<button class="btn" data-chk="${i}">Kiểm tra</button>`}</div>`;
+    else if (q.t === 'xep') h += `<div class="chosen" id="ch${i}">Thứ tự con chọn: …</div><div class="seq">${q.o.map((o, j) => `<button class="o" data-x="${i}" data-v="${j}">${esc(o)}</button>`).join('')}</div><button class="btn ghost" data-rs="${i}">Chọn lại</button>${opt.test ? '' : ` <button class="btn" data-chk="${i}">Kiểm tra</button>`}`;
+    return `<div class="q" id="q${i}">${h}<div class="fb" id="fb${i}"></div></div>`;
+  };
+  box.innerHTML = (opt.test ? `<div class="timer" id="tmr"><span>Còn lại</span><span class="t" id="tt"></span><button class="btn" id="nop">Nộp bài</button></div>` : `<div class="score"><span class="stars" id="st"></span><span id="sc"></span></div>`)
+    + qs.map(body).join('') + (opt.test ? '' : '');
+  const read = i => { const q = qs[i];
+    if (q.t === 'so' || q.t === 'ps') return document.getElementById('in' + i).value;
+    if (q.t === 'nhieu') return q.o.map((_, j) => document.getElementById(`in${i}_${j}`).value);
+    return ans[i]; };
+  const showFb = (i, ok, final) => { const q = qs[i], fb = document.getElementById('fb' + i), el = document.getElementById('q' + i);
+    el.className = 'q ' + (ok ? 'ok' : 'no');
+    if (ok) fb.innerHTML = `Đúng rồi! <span class="e">${esc(q.e || '')}</span>`;
+    else if (final) fb.innerHTML = `${ok === null ? 'Chưa làm.' : 'Chưa đúng.'} Đáp án: ${esc(dapAn(q))}. <span class="e">${esc(q.e || '')}</span>`;
+    else fb.innerHTML = `Chưa đúng, thử lại nhé. <span class="e">Gợi ý: ${esc(q.g || 'Đọc lại đề bài.')}</span>`;
+    fb.className = 'fb ' + (ok ? 'ok' : 'no'); };
+  const score = () => { const n = qs.length, ok = state.filter(x => x === true).length, st = Math.round(ok / n * 5); return {n, ok, st}; };
+  const save = st => { const kb = 'best-' + opt.key, cur = store.get(kb); if (cur == null || st > cur) store.set(kb, st);
+    const kk = 'best-' + opt.keyBai, c2 = store.get(kk); if (c2 == null || st > c2) store.set(kk, st); };
+  const updPractice = () => { const {n, ok, st} = score(); document.getElementById('st').innerHTML = stars(st); document.getElementById('sc').textContent = `Đúng ${ok}/${n}`;
+    if (state.every(x => x === true)) save(5); else save(st); };
+  const chkOne = i => { if (state[i] === true) return; const r = cham(qs[i], read(i)); if (r === null) return; if (!r) state[i] = state[i] === null ? false : state[i]; else state[i] = true; showFb(i, r, false); updPractice(); };
+  box.onclick = e => {
+    const b = e.target.closest('button'); if (!b || done) return;
+    if (b.id === 'nop') return submit();
+    if (b.dataset.chk != null) return chkOne(+b.dataset.chk);
+    if (b.dataset.rs != null) { const i = +b.dataset.rs; ans[i] = []; document.getElementById('ch' + i).textContent = 'Thứ tự con chọn: …'; box.querySelectorAll(`[data-x="${i}"]`).forEach(x => x.disabled = false); return; }
+    if (b.dataset.x != null) { const i = +b.dataset.x; ans[i] = (ans[i] || []).concat(+b.dataset.v); b.disabled = true;
+      document.getElementById('ch' + i).textContent = 'Thứ tự con chọn: ' + ans[i].map(j => qs[i].o[j]).join(' < '); return; }
+    if (b.dataset.i != null) { const i = +b.dataset.i, q = qs[i]; if (!opt.test && state[i] === true) return;
+      const v = q.t === 'ds' ? b.dataset.v === '1' : +b.dataset.v; ans[i] = v;
+      box.querySelectorAll(`[data-i="${i}"]`).forEach(x => x.classList.remove('pick-ok', 'pick-no'));
+      if (opt.test) { box.querySelectorAll(`[data-i="${i}"]`).forEach(x => x.classList.toggle('sel', x === b)); return; }
+      const r = cham(q, v); b.classList.add(r ? 'pick-ok' : 'pick-no'); state[i] = r ? true : (state[i] === null ? false : state[i]); showFb(i, r, false); updPractice(); }
+  };
+  box.onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !opt.test) { const i = +e.target.id.slice(2).split('_')[0]; chkOne(i); } };
+  function submit() {
+    if (done) return; done = true; clearInterval(timerId);
+    qs.forEach((q, i) => { const r = cham(q, read(i)); state[i] = r === true; showFb(i, r, true);
+      box.querySelectorAll(`#q${i} input, #q${i} button`).forEach(x => x.disabled = true); });
+    const {n, ok, st} = score(); save(st);
+    const used = Math.round((Date.now() - t0) / 1000);
+    const tmr = document.getElementById('tmr'); tmr.classList.remove('low');
+    tmr.innerHTML = `<span class="result">Đúng ${ok}/${n} câu <span class="stars">${stars(st)}</span></span><span class="small">Thời gian: ${Math.floor(used / 60)} phút ${used % 60} giây</span>`;
+    tmr.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+  if (opt.test) {
+    const end = Date.now() + opt.phut * 60000, tt = document.getElementById('tt'), tmr = document.getElementById('tmr');
+    const tick = () => { const left = Math.max(0, Math.round((end - Date.now()) / 1000)); tt.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      tmr.classList.toggle('low', left <= 60); if (!left) submit(); };
+    tick(); timerId = setInterval(tick, 1000);
+  } else updPractice();
+}
+
+/* ---------- Bài cũ (Khoa học…): luyện tập tự soạn sẵn ---------- */
+function oldLesson(s, l) {
+  app.innerHTML = `<a class="back" href="#${s.id}">‹ ${esc(s.ten)}</a><h1 style="color:${s.mau}">${esc(l.ten)}</h1><p class="sub">${esc(l.nguon || '')}</p>
+  ${videoHtml(l)}
+  ${l.hoc ? `<section class="panel"><h2>Em đã học</h2><ul class="learn">${l.hoc.map(h => `<li>${esc(h)}</li>`).join('')}</ul></section>` : ''}
+  ${l.luyen ? `<section class="panel"><h2>Luyện tập</h2><div id="quiz"></div></section>` : ''}`;
+  attachVideo(l);
+  if (l.luyen) runQuiz(document.getElementById('quiz'), l.luyen, {test: false, key: l.id, keyBai: l.bai || l.id});
+}
+
+function route() { const h = location.hash.slice(1); clearInterval(timerId); window.scrollTo(0, 0);
+  if (h.startsWith('l-')) return lesson(h.slice(2));
+  const s = M.find(x => x.id === h); if (s) return subject(s); home(); }
+app.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) location.hash = b.dataset.go; });
+window.addEventListener('hashchange', route); route();
+}
+
 </script>
 </body>
 </html>

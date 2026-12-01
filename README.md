@@ -9,6 +9,12 @@ Video bài học có giọng cô giáo và phiếu luyện tập tự chấm, x�
 
 Nội dung do phụ huynh soạn cùng Claude để bé ôn bài ở nhà; lời giải đối chiếu với SGK.
 
+## Bài tập Toán 5
+- 75 bài, mỗi bài 3 mức Dễ / Vừa / Khó (và Tổng hợp trộn cả ba), khoảng 2 800 câu. Mỗi lần làm chọn ngẫu nhiên một đề.
+- Số câu – thời gian: Dễ 10 câu/10 phút, Vừa 10 câu/15 phút, Khó 6 câu/15 phút, Tổng hợp 12 câu/20 phút (đề xuất theo thói quen kiểm tra 15 phút ở trường, có thể chỉnh trong `lop5/index.html`, hằng `LV`).
+- Đếm thời gian tuỳ chọn: tắt = luyện tập (chấm từng câu, có gợi ý); bật = kiểm tra (nộp bài rồi xem lời giải).
+- Câu hỏi sinh bằng `tools/build.py` (Python, `decimal`/`fractions`), mọi đáp án được tính lại và kiểm tra trước khi ghi ra `lop5/data/toan5/cdXX.json`. Chạy lại: `cd tools && python3 build.py ../lop5/data/toan5`.
+
 ## Ghi công và nguồn
 - Mục lục bài: SGK KNTT lớp 5, tổng hợp và đối chiếu qua loigiaihay.com và vietjack.com.
 - Đề và lời giải bài lấy từ SGK được đối chiếu với VietJack (vietjack.com/toan-5-kn); nguồn của từng bài ghi trong trường `nguon` và hiện ở đầu trang bài.

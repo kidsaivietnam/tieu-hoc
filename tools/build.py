@@ -1,0 +1,200 @@
+"""Sinh ngân hàng câu hỏi Toán 5 (KNTT) cho 75 bài, kiểm tra từng câu, ghi ra lop5/data/toan5/cdXX.json."""
+import json, os, re, random, sys
+from cd1_3 import *
+from cd1_3 import _b3fix
+from cd4_7 import *
+from cd8_11 import *
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else "../lop5/data/toan5"
+SO_CAU = {"de": 14, "vua": 14, "kho": 10}
+
+G = {1: b1, 2: b2, 3: _b3fix, 4: b4, 5: b5, 6: b6, 7: b7, 8: b8, 10: b10, 11: b11, 12: b12, 13: b13, 15: b15, 16: b16, 17: b17,
+     19: b19, 20: b20, 21: b21, 22: b22, 23: b23, 25: b25, 26: b26, 27: b27, 28: b28, 36: b36, 37: b37, 38: b38, 39: b39, 40: b40,
+     41: b41, 42: b42, 43: b43, 45: b45, 46: b46, 47: b47, 49: b49, 50: b50, 51: b51, 52: b52, 53: b53, 54: b54, 56: b56, 57: b57,
+     58: b58, 59: b59, 60: b60, 61: b61, 63: b63, 64: b64, 65: b65}
+# Bài luyện tập chung / ôn tập: trộn từ các bài nguồn
+MIX = {9: [1, 2, 3, 5, 6, 7, 8], 14: [10, 11, 12, 13], 18: [15, 16, 17], 24: [19, 20, 21, 22, 23], 29: [25, 26, 27, 28],
+       30: [10, 11, 12, 13], 31: [19, 20, 21, 22, 23], 32: [25, 26, 27], 33: [25, 26, 27, 28], 34: [8, 12, 15, 16], 35: [10, 11, 19, 21, 22, 25, 27],
+       44: [36, 37, 38, 39, 40, 41], 48: [45, 46, 47], 55: [49, 50, 51, 52, 53, 54], 62: [56, 57, 58, 59, 60], 66: [63, 64, 65], 67: [63, 64, 65],
+       68: [1, 3, 7, 10, 11, 13], 69: [2, 5, 6, 19, 20, 21, 22, 23], 70: [36, 38, 39, 40, 41], 71: [25, 26, 27, 50, 51, 52, 53],
+       72: [8, 12, 16, 46, 47, 56], 73: [59, 60, 57], 74: [63, 64, 65], 75: [3, 22, 27, 38, 41, 52, 60]}
+
+CHUDE = [  # (tên, bài từ..đến, điểm cần ghi nhớ)
+ ("Ôn tập và bổ sung", 1, 9, [
+   "Số tự nhiên: giá trị của chữ số phụ thuộc hàng; làm tròn xét chữ số ngay sau hàng cần làm tròn (từ 5 trở lên thì làm tròn lên).",
+   "Biểu thức: trong ngoặc trước; nhân, chia trước; cộng, trừ sau.",
+   "Rút gọn: chia cả tử và mẫu cho cùng một số. So sánh hai phân số khác mẫu: quy đồng mẫu số.",
+   "Phân số thập phân có mẫu số 10; 100; 1 000; …",
+   "Cộng, trừ phân số khác mẫu: quy đồng rồi cộng/trừ tử số. Nhân: tử × tử, mẫu × mẫu. Chia: nhân với phân số đảo ngược.",
+   "Hỗn số a b/c = (a × c + b)/c.",
+   "Đơn vị độ dài, khối lượng liền nhau gấp, kém nhau 10 lần."]),
+ ("Số thập phân", 10, 14, [
+   "Số thập phân gồm phần nguyên và phần thập phân, ngăn cách bởi dấu phẩy.",
+   "Sau dấu phẩy: hàng phần mười, phần trăm, phần nghìn.",
+   "Viết thêm (hoặc bỏ) chữ số 0 ở tận cùng bên phải phần thập phân thì giá trị không đổi.",
+   "So sánh: phần nguyên trước; bằng nhau thì so lần lượt phần mười, phần trăm, …",
+   "Làm tròn: xét chữ số ngay sau hàng cần làm tròn; từ 5 trở lên thì cộng thêm 1."]),
+ ("Một số đơn vị đo diện tích", 15, 18, [
+   "1 km² = 100 ha; 1 ha = 10 000 m².",
+   "Hai đơn vị đo diện tích liền nhau gấp, kém nhau 100 lần: km², hm², dam², m², dm², cm², mm².",
+   "Đổi đơn vị lớn ra bé: nhân; đơn vị bé ra lớn: chia."]),
+ ("Các phép tính với số thập phân", 19, 24, [
+   "Cộng, trừ: đặt tính sao cho các dấu phẩy thẳng cột; thiếu chữ số thì thêm 0.",
+   "Nhân: nhân như số tự nhiên, rồi tách ở tích bấy nhiêu chữ số phần thập phân như ở các thừa số.",
+   "Chia cho số tự nhiên: chia hết phần nguyên thì viết dấu phẩy vào thương; còn dư thì thêm 0 rồi chia tiếp.",
+   "Chia cho số thập phân: chuyển dấu phẩy ở số bị chia và số chia sang phải cùng số chữ số để số chia thành số tự nhiên.",
+   "× 10; 100; 1 000 (hoặc : 0,1; 0,01; 0,001): dấu phẩy sang phải 1; 2; 3 chữ số. : 10; 100; 1 000 (hoặc × 0,1; …): sang trái.",
+   "Tổng – hiệu: Số bé = (Tổng − Hiệu) : 2; Số lớn = (Tổng + Hiệu) : 2."]),
+ ("Một số hình phẳng. Chu vi và diện tích", 25, 29, [
+   "Diện tích tam giác: S = a × h : 2 (a là đáy, h là chiều cao).",
+   "Diện tích hình thang: S = (a + b) × h : 2 (a, b là hai đáy).",
+   "Đường tròn: d = r × 2; chu vi C = d × 3,14 = r × 2 × 3,14.",
+   "Diện tích hình tròn: S = r × r × 3,14.",
+   "Hình ghép: chia thành các hình đã biết rồi cộng (hoặc trừ) diện tích."]),
+ ("Ôn tập học kì 1", 30, 35, [
+   "Ôn lại các điểm ghi nhớ của chủ đề 2, 3, 4, 5.",
+   "Luôn đặt tính thẳng dấu phẩy; kiểm tra lại đơn vị ở đáp số."]),
+ ("Tỉ số và các bài toán liên quan", 36, 44, [
+   "Tỉ số của a và b là a : b (hay a/b). Tỉ số phần trăm: a : b × 100%.",
+   "Tìm p% của một số: số đó × p : 100.",
+   "Tỉ lệ bản đồ 1 : n: độ dài thật = độ dài trên bản đồ × n (nhớ đổi đơn vị).",
+   "Tổng – tỉ: tổng số phần → giá trị 1 phần → mỗi số.",
+   "Hiệu – tỉ: hiệu số phần → giá trị 1 phần → mỗi số.",
+   "Máy tính cầm tay: dấu phẩy thập phân bấm bằng phím dấu chấm; AC xoá hết."]),
+ ("Thể tích. Đơn vị đo thể tích", 45, 48, [
+   "Thể tích là độ lớn phần không gian một vật chiếm chỗ.",
+   "1 m³ = 1 000 dm³; 1 dm³ = 1 000 cm³; 1 dm³ = 1 lít.",
+   "Hai đơn vị đo thể tích liền nhau gấp, kém nhau 1 000 lần."]),
+ ("Diện tích và thể tích của một số hình khối", 49, 55, [
+   "Hình hộp chữ nhật: Sxq = (a + b) × 2 × c; Stp = Sxq + a × b × 2.",
+   "Hình lập phương cạnh a: Sxq = a × a × 4; Stp = a × a × 6.",
+   "Thể tích hình hộp chữ nhật: V = a × b × c.",
+   "Thể tích hình lập phương: V = a × a × a.",
+   "Hình khai triển hình trụ gồm 2 hình tròn và 1 hình chữ nhật."]),
+ ("Số đo thời gian. Vận tốc. Chuyển động đều", 56, 62, [
+   "1 giờ = 60 phút; 1 phút = 60 giây; 1 ngày = 24 giờ; 1 thế kỉ = 100 năm.",
+   "Cộng, trừ số đo thời gian: tính riêng từng đơn vị; phút ≥ 60 thì đổi ra giờ; không đủ trừ thì đổi 1 giờ = 60 phút.",
+   "Vận tốc v = s : t; quãng đường s = v × t; thời gian t = s : v.",
+   "Đơn vị phải khớp nhau: km và giờ → km/giờ; m và phút → m/phút."]),
+ ("Một số yếu tố thống kê và xác suất", 63, 67, [
+   "Thu thập, kiểm đếm số liệu cẩn thận, ghi vào bảng.",
+   "Biểu đồ hình quạt tròn: cả hình tròn là 100%; mỗi phần là tỉ số phần trăm của nhóm đó.",
+   "Tỉ số số lần lặp lại một sự kiện = số lần sự kiện xảy ra : tổng số lần thực hiện."]),
+ ("Ôn tập cuối năm", 68, 75, [
+   "Ôn lại các điểm ghi nhớ của tất cả các chủ đề.",
+   "Đọc kĩ đề, gạch chân cái đã cho và cái cần tìm; ghi đơn vị ở đáp số."]),
+]
+
+HOC = {  # Em đã học – từng bài (bài trộn dùng ghi nhớ của chủ đề)
+ 1: ["Giá trị của chữ số tuỳ hàng nó đứng.", "Làm tròn: xét chữ số ngay sau hàng cần làm tròn."],
+ 2: ["Thứ tự tính: ngoặc → nhân, chia → cộng, trừ.", "Tìm x: số hạng = tổng − số hạng kia; thừa số = tích : thừa số kia."],
+ 3: ["Rút gọn: chia cả tử và mẫu cho cùng một số.", "So sánh khác mẫu: quy đồng mẫu số."],
+ 4: ["Phân số thập phân có mẫu số 10; 100; 1 000; …", "Nhân cả tử và mẫu để được mẫu 10, 100, 1 000."],
+ 5: ["Cùng mẫu: giữ mẫu, cộng/trừ tử.", "Nhân: tử × tử, mẫu × mẫu. Chia: nhân với phân số đảo ngược."],
+ 6: ["Khác mẫu: quy đồng mẫu số rồi cộng/trừ.", "Kết quả rút gọn nếu được."],
+ 7: ["a b/c = (a × c + b)/c.", "Phân số → hỗn số: chia tử cho mẫu, thương là phần nguyên, số dư là tử."],
+ 8: ["Đơn vị độ dài, khối lượng liền nhau gấp 10 lần.", "Chu vi HCN = (dài + rộng) × 2; diện tích = dài × rộng."],
+ 10: ["Sau dấu phẩy: phần mười, phần trăm, phần nghìn.", "a/10 = 0,a; a/100 = 0,0a …"],
+ 11: ["So phần nguyên trước, rồi từng hàng sau dấu phẩy.", "Thêm 0 ở cuối phần thập phân không đổi giá trị."],
+ 12: ["1 cm = 0,01 m; 1 g = 0,001 kg; 1 kg = 0,001 tấn.", "Viết phần lẻ thành số thập phân của đơn vị lớn."],
+ 13: ["Xét chữ số ngay sau hàng làm tròn.", "Từ 5 trở lên: tăng 1; dưới 5: giữ nguyên."],
+ 15: ["1 km² = 100 ha.", "1 ha = 10 000 m²."],
+ 16: ["Hai đơn vị diện tích liền nhau gấp 100 lần.", "Lớn → bé: nhân; bé → lớn: chia."],
+ 17: ["Chọn đơn vị phù hợp: phòng học đo m², thành phố đo km².", "Đổi về cùng đơn vị trước khi tính."],
+ 19: ["Dấu phẩy thẳng cột.", "Cộng như số tự nhiên, viết dấu phẩy ở tổng thẳng cột."],
+ 20: ["Thiếu chữ số phần thập phân thì thêm 0.", "Trừ như số tự nhiên, dấu phẩy thẳng cột."],
+ 21: ["Nhân như số tự nhiên.", "Đếm tổng chữ số phần thập phân ở các thừa số để đặt dấu phẩy ở tích."],
+ 22: ["Chia hết phần nguyên thì viết dấu phẩy ở thương.", "Số chia là số thập phân: chuyển dấu phẩy để số chia thành số tự nhiên."],
+ 23: ["× 10, 100, 1 000: dấu phẩy sang phải 1, 2, 3 chữ số.", ": 10, 100, 1 000: sang trái. × 0,1 giống : 10."],
+ 25: ["S = đáy × chiều cao : 2.", "Tam giác vuông: hai cạnh góc vuông là đáy và chiều cao."],
+ 26: ["S = (đáy lớn + đáy bé) × chiều cao : 2.", "h = S × 2 : (a + b)."],
+ 27: ["d = r × 2; C = d × 3,14.", "S = r × r × 3,14."],
+ 28: ["Chia hình ghép thành các hình đã biết.", "Cộng hoặc trừ diện tích các phần."],
+ 36: ["Tỉ số a và b: a : b.", "p% = p/100."],
+ 37: ["Độ dài thật = độ dài bản đồ × n.", "Đổi cm ra m (: 100) hoặc km (: 100 000)."],
+ 38: ["Tổng số phần → 1 phần → mỗi số.", "Vẽ sơ đồ đoạn thẳng."],
+ 39: ["Hiệu số phần → 1 phần → mỗi số.", "Vẽ sơ đồ đoạn thẳng."],
+ 40: ["Tỉ số % của a và b: a : b × 100.", "Viết kí hiệu % ở kết quả."],
+ 41: ["p% của N = N × p : 100.", "Giá sau giảm = giá − tiền giảm."],
+ 42: ["AC: xoá hết; DEL: xoá kí tự vừa nhập.", "Dấu phẩy thập phân bấm phím dấu chấm."],
+ 43: ["Dùng máy tính để tính % trong đời sống: giảm giá, tiền lãi.", "Ước lượng kết quả trước để kiểm tra."],
+ 45: ["Thể tích: phần không gian vật chiếm chỗ.", "Đếm khối lập phương: một lớp × số lớp."],
+ 46: ["1 dm³ = 1 000 cm³.", "1 dm³ = 1 lít."],
+ 47: ["1 m³ = 1 000 dm³ = 1 000 000 cm³.", "Đơn vị thể tích liền nhau gấp 1 000 lần."],
+ 49: ["Hình lập phương, hình hộp chữ nhật có 6 mặt.", "Hình trụ khai triển: 2 hình tròn + 1 hình chữ nhật."],
+ 50: ["Sxq = chu vi đáy × chiều cao.", "Stp = Sxq + 2 đáy."],
+ 51: ["Sxq = a × a × 4.", "Stp = a × a × 6."],
+ 52: ["V = dài × rộng × cao (cùng đơn vị).", "Chiều cao = V : diện tích đáy."],
+ 53: ["V = a × a × a.", "Đơn vị: cm³, dm³, m³."],
+ 54: ["1 dm³ = 1 lít.", "Bể đầy p%: lấy p% của thể tích bể."],
+ 56: ["1 giờ = 60 phút; 1 ngày = 24 giờ.", "Thế kỉ XXI: năm 2001 – 2100."],
+ 57: ["Cộng, trừ từng đơn vị.", "Phút ≥ 60 đổi ra giờ; thiếu thì mượn 1 giờ = 60 phút."],
+ 58: ["Nhân, chia từng đơn vị.", "Giờ chia còn dư thì đổi ra phút chia tiếp."],
+ 59: ["v = s : t.", "Đổi thời gian ra giờ khi tính km/giờ."],
+ 60: ["s = v × t; t = s : v.", "Giờ đến = giờ đi + thời gian đi."],
+ 61: ["Người đi bộ ≈ 5 km/giờ; xe đạp ≈ 12–15 km/giờ.", "Đổi phút ra giờ trước khi nhân."],
+ 63: ["Kiểm đếm cẩn thận.", "Trung bình cộng = tổng : số các số."],
+ 64: ["Cả hình tròn là 100%.", "Số lượng = tổng × p : 100."],
+ 65: ["Tỉ số = số lần xảy ra : tổng số lần.", "Có thể viết dạng phân số hoặc %."],
+}
+
+BAD_NUM = re.compile(r"\d\.\d")
+
+def check(q, bai, lv):
+    t = q["t"]; txt = q["q"] + " " + q.get("e", "")
+    assert q["q"] and "None" not in txt, (bai, lv, q)
+    assert not BAD_NUM.search(txt.replace("vietjack.com", "")), ("dấu chấm thập phân", bai, txt)
+    if t == "so":
+        a = D(str(q["a"])); assert a >= 0 and a == a.quantize(D("0.000001")), (bai, q)
+    elif t == "mc":
+        assert 0 <= q["a"] < len(q["o"]) and len(set(q["o"])) == len(q["o"]) >= 2, (bai, q)
+    elif t == "ps":
+        assert q["a"][1] > 0, q
+    elif t == "nhieu":
+        assert len(q["a"]) == len(q["o"]), q
+    elif t == "xep":
+        assert sorted(q["a"]) == list(range(len(q["o"]))), q
+    elif t == "ds":
+        assert isinstance(q["a"], bool), q
+
+NUM4 = re.compile(r"(?<![\d,])(\d{4,})(?![\d,])")
+def group(t):
+    def rep(m):
+        pre = t[max(0, m.start() - 8):m.start()].lower()
+        if "năm " in pre or "từ " in pre or "đến " in pre: return m.group(1)
+        return vn(int(m.group(1)))
+    return NUM4.sub(rep, t)
+
+def tidy(q):
+    for k in ("q", "e", "g"):
+        if q.get(k): q[k] = group(q[k])
+    if q["t"] in ("mc", "xep"): q["o"] = [group(str(o)) for o in q["o"]]
+    return q
+
+def bank(bai, lv, seed):
+    r = random.Random(seed); out, seen, tries = [], set(), 0
+    srcs = MIX.get(bai, [bai]); fixed = b24_fixed().get(lv, []) if bai == 24 else []
+    for q in fixed: q = tidy(q); check(q, bai, lv); out.append(q); seen.add(q["q"])
+    while len(out) < SO_CAU[lv] and tries < 600:
+        tries += 1
+        g = G[srcs[(tries - 1) % len(srcs)] if len(srcs) > 1 else srcs[0]]
+        random.seed(r.random())
+        q = g(lv, r)
+        if q["q"] in seen: continue
+        q = tidy(q); check(q, bai, lv); seen.add(q["q"]); out.append(q)
+    return out
+
+os.makedirs(OUT, exist_ok=True)
+tong = 0; thieu = []
+for ci, (ten, a, b, ghinho) in enumerate(CHUDE, 1):
+    data = {"cd": ci, "ten": ten, "ghinho": ghinho, "bai": {}}
+    for bai in range(a, b + 1):
+        e = {"hoc": HOC.get(bai, [])}
+        for lv in ("de", "vua", "kho"):
+            e[lv] = bank(bai, lv, bai * 1000 + {"de": 1, "vua": 2, "kho": 3}[lv])
+            tong += len(e[lv])
+            if len(e[lv]) < 6: thieu.append((bai, lv, len(e[lv])))
+        data["bai"][str(bai)] = e
+    with open(f"{OUT}/cd{ci:02d}.json", "w") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+print("tổng câu:", tong, "| ít câu:", thieu)
