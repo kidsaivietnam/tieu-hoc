@@ -80,5 +80,5 @@ const HV = (() => {
     return svg(320, hh + 55, `<rect x="${x}" y="${y}" width="${w}" height="${hh}" ${P}/><line x1="${x + w / 2}" y1="${y}" x2="${x + w / 2}" y2="${y + hh}" stroke="${C.dash}" stroke-width="2" stroke-dasharray="7 5"/><line x1="${x}" y1="${y + hh / 2}" x2="${x + w}" y2="${y + hh / 2}" stroke="${C.dash}" stroke-width="2" stroke-dasharray="7 5"/>` +
       lab(x + w / 2, y + hh + 22, h.dai) + lab(x + w + 8, y + hh / 2 + 5, h.rong, 'start') + lab(x + w / 4, y + hh / 4 + 5, 'gấp', 'middle', C.dash), 'Tấm bản đồ gấp đôi hai lần'); }
   const F = {hcn, vuong, tg, thang, tron, hcn_vuong, hcn_tg, vuong_tron, hop: h => box(h, false), lp: h => box(h, true), khoi, khoi2, tru, gap4};
-  return h => { try { return F[h.k] ? `<figure class="hinhbox">${F[h.k](h)}<figcaption>Hình minh hoạ (không đúng tỉ lệ)</figcaption></figure>` : ''; } catch (e) { return ''; } };
+  return h => { try { return F[h.k] ? `<figure class="hinhbox">${F[h.k](h)}</figure>` : ''; } catch (e) { return ''; } };
 })();

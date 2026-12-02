@@ -7,7 +7,7 @@ Video bài học có giọng cô giáo và phiếu luyện tập tự chấm, x�
 - Trong mỗi lớp: `index.html` (kệ sách → chủ đề → bài), `data/mucluc.js` (mục lục SGK), `data/lessons.js` (bài đã làm), `videos/`.
 - Thêm lớp mới: chép `lop5/index.html`, viết `data/mucluc.js` của lớp đó, bật ô lớp trong `index.html` ở gốc.
 
-Nội dung do phụ huynh soạn cùng Claude để bé ôn bài ở nhà; lời giải đối chiếu với SGK.
+Nội dung soạn để các em ôn bài ở nhà; lời giải đối chiếu với SGK.
 
 ## Bài tập Toán 5
 - 75 bài, mỗi bài 3 mức Dễ / Vừa / Khó (và Tổng hợp trộn cả ba), khoảng 2 800 câu. Mỗi lần làm chọn ngẫu nhiên một đề.
