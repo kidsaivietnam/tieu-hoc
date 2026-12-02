@@ -73,6 +73,7 @@ button.btn{background:var(--acc);border-color:var(--acc);color:#fff;text-align:c
 .the .f{font-size:19px;font-weight:800;color:var(--acc);line-height:1.35}
 .the .vd{font-size:15px;color:var(--ink)}.the .vd b{color:#16a05d;margin-right:4px}
 .the .meo{font-size:15px;background:light-dark(#f3ecff,#2a2238);border-radius:8px;padding:6px 8px}.the .meo b{color:#8e5ed6;margin-right:4px}
+.hs{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin:0 2px}.ps{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;font-size:.9em}.ps span:first-child{border-bottom:2px solid currentColor;padding:0 3px}.hn{font-size:1.1em}
 .the .mini .hinhbox{margin:0;padding:2px;background:transparent}.the .mini svg{max-width:200px !important}
 .levels{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin:6px 0 12px}
 .lv{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;min-height:64px}
@@ -167,10 +168,12 @@ function home() {
 }
 
 /* ---------- Danh sách bài của một môn ---------- */
+function phanSo(t) { return esc(t).replace(/\{(?:([^|{}]+)\|)?([^/{}]+)\/([^{}]+)\}/g, (m, n, a, b) => `<span class="hs">${n ? `<span class="hn">${n}</span>` : ''}<span class="ps"><span>${a}</span><span>${b}</span></span></span>`); }
+function thuong(t) { return String(t).replace(/\{(?:([^|{}]+)\|)?([^/{}]+)\/([^{}]+)\}/g, (m, n, a, b) => (n ? n + ' ' : '') + a + '/' + b); }
 function theHtml(c, i) {
   if (typeof c === 'string') return `<div class="the"><div class="f">${esc(c)}</div></div>`;
-  return `<div class="the"><div class="tt"><span class="so">${i + 1}</span>${esc(c.t)}</div>${c.h && window.HV ? `<div class="mini">${window.HV(c.h)}</div>` : ''}<div class="f">${esc(c.f)}</div>
-    ${c.vd ? `<div class="vd"><b>Ví dụ</b> ${esc(c.vd)}</div>` : ''}${c.meo ? `<div class="meo"><b>Mẹo nhớ</b> ${esc(c.meo)}</div>` : ''}</div>`; }
+  return `<div class="the"><div class="tt"><span class="so">${i + 1}</span>${esc(c.t)}</div>${c.h && window.HV ? `<div class="mini">${window.HV(c.h)}</div>` : ''}<div class="f">${phanSo(c.f)}</div>
+    ${c.vd ? `<div class="vd"><b>Ví dụ</b> ${phanSo(c.vd)}</div>` : ''}${c.meo ? `<div class="meo"><b>Mẹo nhớ</b> ${phanSo(c.meo)}</div>` : ''}</div>`; }
 function ghiNhoBox(cd) { return `<div class="ghinho"><b class="gt">Điểm cần ghi nhớ – ${esc(cd.ten)}</b><div class="thes">${cd.ghinho.map(theHtml).join('')}</div></div>`; }
 function stars(n) { return n == null ? '' : '★'.repeat(n) + '<i>' + '★'.repeat(5 - n) + '</i>'; }
 function subject(s) {
@@ -214,7 +217,7 @@ function bankLesson(s, n, l) {
   loadCd(s.id, cdN).then(cd => {
     const b = cd.bai[String(n)];
     document.getElementById('src').textContent = 'Nguồn: bài tập tự soạn theo yêu cầu cần đạt của bài trong SGK Toán 5 (KNTT); đáp án đã kiểm bằng máy.' + (l && l.nguon ? ' ' + l.nguon : '');
-    const hoc = b.hoc && b.hoc.length ? b.hoc : cd.ghinho.map(c => typeof c === 'string' ? c : c.t + ': ' + c.f);
+    const hoc = b.hoc && b.hoc.length ? b.hoc : cd.ghinho.map(c => typeof c === 'string' ? c : c.t + ': ' + thuong(c.f));
     document.getElementById('body').innerHTML = `
       <section class="panel"><h2>Em đã học</h2><ul class="learn">${hoc.map(h => `<li>${esc(h)}</li>`).join('')}</ul>${ghiNhoBox(cd)}</section>
       <section class="panel"><h2>Thực hành</h2>

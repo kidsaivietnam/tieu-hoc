@@ -9,11 +9,11 @@ G = {
  {"t": "Đọc giá trị chữ số", "f": "Chữ số đứng ở hàng nào thì mang giá trị hàng đó", "vd": "45 678: chữ số 5 ở hàng nghìn → 5 000"},
  {"t": "Làm tròn số", "f": "Nhìn chữ số ngay bên phải: từ 5 trở lên thì làm tròn lên", "vd": "73 645 → hàng nghìn → 74 000", "meo": "Năm trở lên – lên một bậc"},
  {"t": "Thứ tự tính", "f": "( ) trước → × : → + −", "vd": "711 + 8 × 56 = 711 + 448 = 1 159", "meo": "Ngoặc trước, nhân chia sau, cộng trừ cuối cùng"},
- {"t": "Rút gọn phân số", "f": "Chia cả tử và mẫu cho cùng một số", "vd": "20/16 = 5/4 (chia cả hai cho 4)"},
- {"t": "So sánh phân số khác mẫu", "f": "Quy đồng mẫu rồi so tử", "vd": "3/4 và 5/9 → 27/36 > 20/36"},
- {"t": "Cộng, trừ phân số", "f": "Cùng mẫu: giữ mẫu, cộng trừ tử", "vd": "2/7 + 3/7 = 5/7. Khác mẫu: quy đồng trước"},
- {"t": "Nhân, chia phân số", "f": "Nhân: tử × tử, mẫu × mẫu. Chia: nhân phân số đảo ngược", "vd": "2/3 : 4/5 = 2/3 × 5/4 = 5/6"},
- {"t": "Hỗn số", "f": "a b/c = (a × c + b) / c", "vd": "2 1/3 = (2 × 3 + 1)/3 = 7/3"},
+ {"t": "Rút gọn phân số", "f": "Chia cả tử và mẫu cho cùng một số", "vd": "{20/16} = {5/4} (chia cả hai cho 4)"},
+ {"t": "So sánh phân số khác mẫu", "f": "Quy đồng mẫu rồi so tử", "vd": "{3/4} và {5/9} → {27/36} > {20/36}"},
+ {"t": "Cộng, trừ phân số", "f": "Cùng mẫu: giữ mẫu, cộng trừ tử", "vd": "{2/7} + {3/7} = {5/7}. Khác mẫu: quy đồng trước"},
+ {"t": "Nhân, chia phân số", "f": "Nhân: tử × tử, mẫu × mẫu. Chia: nhân phân số đảo ngược", "vd": "{2/3} : {4/5} = {2/3} × {5/4} = {5/6}"},
+ {"t": "Hỗn số", "f": "{2|1/3} = 2 + {1/3}", "vd": "{2|1/3} = {2 × 3 + 1/3} = {7/3}", "meo": "Hỗn số gồm phần nguyên (2) và phần phân số ({1/3}). Đổi ra phân số: nguyên × mẫu + tử, giữ nguyên mẫu"},
 ],
 2: [
  {"t": "Số thập phân", "f": "Phần nguyên , phần thập phân", "vd": "12,345: phần nguyên 12; phần thập phân 345"},
@@ -48,12 +48,12 @@ G = {
  {"t": "Trước khi nộp bài", "f": "Kiểm tra dấu phẩy và đơn vị ở đáp số", "vd": "Đáp số diện tích phải có ², thể tích có ³"},
 ],
 7: [
- {"t": "Tỉ số", "f": "Tỉ số của a và b là a : b (hay a/b)", "vd": "12 bạn nam, 15 bạn nữ → 12 : 15 = 4/5"},
- {"t": "Phần trăm", "f": "p% = p/100", "vd": "25% = 25/100 = 1/4 = 0,25"},
+ {"t": "Tỉ số", "f": "Tỉ số của a và b là a : b (hay {a/b})", "vd": "12 bạn nam, 15 bạn nữ → 12 : 15 = {4/5}"},
+ {"t": "Phần trăm", "f": "p% = {p/100}", "vd": "25% = {25/100} = {1/4} = 0,25"},
  {"t": "Tìm p% của một số", "f": "Số đó × p : 100", "vd": "15% của 860 = 860 × 15 : 100 = 129"},
  {"t": "Tỉ số phần trăm", "f": "a : b rồi nhân 100, thêm %", "vd": "32 trên 40 bạn → 32 : 40 = 0,8 = 80%"},
- {"t": "Tổng – tỉ", "f": "Tổng số phần → 1 phần → mỗi số", "vd": "Tổng 44, tỉ 5/6 → 11 phần → 1 phần = 4 → 20 và 24", "meo": "Vẽ sơ đồ, đếm phần"},
- {"t": "Hiệu – tỉ", "f": "Hiệu số phần → 1 phần → mỗi số", "vd": "Hiệu 88, tỉ 1/5 → 4 phần → 1 phần = 22 → 22 và 110"},
+ {"t": "Tổng – tỉ", "f": "Tổng số phần → 1 phần → mỗi số", "vd": "Tổng 44, tỉ {5/6} → 11 phần → 1 phần = 4 → 20 và 24", "meo": "Vẽ sơ đồ, đếm phần"},
+ {"t": "Hiệu – tỉ", "f": "Hiệu số phần → 1 phần → mỗi số", "vd": "Hiệu 88, tỉ {1/5} → 4 phần → 1 phần = 22 → 22 và 110"},
  {"t": "Tỉ lệ bản đồ 1 : n", "f": "Độ dài thật = độ dài bản đồ × n", "vd": "1 : 100 000, 3 cm → 300 000 cm = 3 km"},
 ],
 8: [
@@ -77,7 +77,7 @@ G = {
 11: [
  {"t": "Kiểm đếm", "f": "Đếm xong số nào thì gạch số đó", "vd": "7, 8, 8, 9, 8 → điểm 8 có 3 bạn"},
  {"t": "Biểu đồ hình quạt", "f": "Cả hình tròn = 100%", "vd": "Bóng đá 25% của 40 bạn = 10 bạn"},
- {"t": "Tỉ số lặp lại", "f": "Số lần xảy ra : tổng số lần", "vd": "Tung 20 lần, 9 lần sấp → 9/20"},
+ {"t": "Tỉ số lặp lại", "f": "Số lần xảy ra : tổng số lần", "vd": "Tung 20 lần, 9 lần sấp → {9/20}"},
 ],
 12: [
  {"t": "Đọc đề", "f": "Gạch chân cái đã cho, khoanh cái cần tìm", "vd": "Cần tìm gì thì câu trả lời ghi đúng cái đó"},
