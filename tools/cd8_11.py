@@ -7,9 +7,14 @@ def b45(lv, r):  # Thể tích của một hình
     if lv == "de":
         return so(f"Một hình xếp bằng các khối lập phương nhỏ: mỗi lớp có {a} hàng, mỗi hàng {b} khối; có {c} lớp. Hình đó gồm bao nhiêu khối lập phương nhỏ?", a * b * c,
                   f"Mỗi lớp: {a} × {b} = {a*b} (khối). {c} lớp: {a*b} × {c} = {a*b*c} (khối).", "Đếm một lớp rồi nhân số lớp.", "khối")
-    x, y = a * b * c, a * b * c + r.choice([-2, -1, 1, 3])
-    return mc(r, f"Hình A gồm {x} khối lập phương nhỏ, hình B gồm {y} khối như thế. Hình nào có thể tích lớn hơn?", "Hình A" if x > y else "Hình B", ["Hình A", "Hình B", "Bằng nhau"],
-              "Hình gồm nhiều khối lập phương nhỏ (cùng loại) hơn thì có thể tích lớn hơn.")
+    while True:
+        A = [r.randint(2, 4), r.randint(2, 4), r.randint(1, 3)]; B = [r.randint(2, 4), r.randint(2, 4), r.randint(1, 3)]
+        x, y = A[0] * A[1] * A[2], B[0] * B[1] * B[2]
+        if x != y and abs(x - y) <= 8: break
+    q = mc(r, "Hình A và hình B được xếp bằng các khối lập phương nhỏ giống nhau (xem hình). Hình nào có thể tích lớn hơn?", "Hình A" if x > y else "Hình B", ["Hình A", "Hình B", "Bằng nhau"],
+           f"Hình A: {A[0]} × {A[1]} × {A[2]} = {x} khối; hình B: {B[0]} × {B[1]} × {B[2]} = {y} khối. Hình có nhiều khối hơn thì thể tích lớn hơn.", "Đếm số khối của mỗi hình: một lớp × số lớp.")
+    q["h"] = {"k": "khoi2", "A": A, "B": B}
+    return q
 
 def b46(lv, r):  # cm³, dm³
     n = r.randint(1, 30)

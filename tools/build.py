@@ -165,10 +165,46 @@ def group(t):
         return vn(int(m.group(1)))
     return NUM4.sub(rep, t)
 
+# ---- Hình minh hoạ: đọc số đo từ đề, trang vẽ SVG theo h ----
+U = r"(\d+(?:,\d+)?) ?(cm|dm|m|km)\b"
+def _m(p, t): return re.search(p, t, re.I)
+def lb(v, u): return f"{v} {u}"
+def hinh_cua(t):
+    if "gấp đôi tấm bản đồ" in t: return {"k": "gap4", "dai": "2,97 dm", "rong": "2,1 dm"}
+    if t.startswith("Tam giác có một góc vuông"): return {"k": "tg", "vuong": True, "day": "", "cao": ""}
+    if t.startswith("Hình thang có mấy cặp cạnh"): return {"k": "thang", "a": "", "b": "", "cao": ""}
+    if "khối lập phương nhỏ: mỗi lớp có" in t:
+        m = _m(r"mỗi lớp có (\d+) hàng, mỗi hàng (\d+) khối; có (\d+) lớp", t); return {"k": "khoi", "a": int(m[1]), "b": int(m[2]), "c": int(m[3])}
+    if m := _m(r"Hình vuông cạnh " + U + r", bên trong vẽ hình tròn", t): return {"k": "vuong_tron", "canh": lb(m[1], m[2])}
+    if m := _m(r"gồm hình chữ nhật dài " + U + r", rộng " + U + r" và hình tam giác có đáy " + U + r", chiều cao " + U, t):
+        return {"k": "hcn_tg", "dai": lb(m[1], m[2]), "rong": lb(m[3], m[4]), "cao": lb(m[7], m[8])}
+    if m := _m(r"gồm hình chữ nhật (\d+) (cm|m) × (\d+) (cm|m) và một hình vuông cạnh " + U, t):
+        return {"k": "hcn_vuong", "dai": lb(m[1], m[2]), "rong": lb(m[3], m[4])}
+    if m := _m(r"hình trụ \(đường kính đáy " + U + r", cao " + U, t): return {"k": "tru", "d": lb(m[1], m[2]), "cao": lb(m[3], m[4])}
+    if m := _m(r"(?:hình hộp chữ nhật|Bể nước trong lòng|Bể nước hình hộp chữ nhật trong lòng)(?: dài)? " + U + r", rộng " + U + r", cao " + U, t.replace("trong lòng dài", "trong lòng")):
+        return {"k": "hop", "dai": lb(m[1], m[2]), "rong": lb(m[3], m[4]), "cao": lb(m[5], m[6])}
+    if m := _m(r"Bể cá hình hộp chữ nhật .*đáy dài " + U + r", rộng " + U, t): return {"k": "hop", "dai": lb(m[1], m[2]), "rong": lb(m[3], m[4]), "cao": "?"}
+    if m := _m(r"[Hh]ình lập phương cạnh " + U, t): return {"k": "lp", "canh": lb(m[1], m[2])}
+    if _m(r"Hình lập phương có (diện tích toàn phần|thể tích) .*Cạnh", t): return {"k": "lp", "canh": "?"}
+    if m := _m(r"Tam giác vuông có hai cạnh góc vuông dài " + U + r" và " + U, t): return {"k": "tg", "vuong": True, "day": lb(m[1], m[2]), "cao": lb(m[3], m[4])}
+    if m := _m(r"Tam giác có đáy " + U + r", chiều cao " + U, t): return {"k": "tg", "day": lb(m[1], m[2]), "cao": lb(m[3], m[4])}
+    if m := _m(r"Tam giác có diện tích .*, đáy " + U, t): return {"k": "tg", "day": lb(m[1], m[2]), "cao": "?"}
+    if m := _m(r"[Hh]ình thang có hai đáy " + U + r" và " + U + r", chiều cao " + U, t): return {"k": "thang", "a": lb(m[1], m[2]), "b": lb(m[3], m[4]), "cao": lb(m[5], m[6])}
+    if m := _m(r"Hình thang có diện tích .*, hai đáy " + U + r" và " + U, t): return {"k": "thang", "a": lb(m[1], m[2]), "b": lb(m[3], m[4]), "cao": "?"}
+    if m := _m(r"Hình tròn bán kính " + U, t): return {"k": "tron", "r": lb(m[1], m[2])}
+    if m := _m(r"(?:Hình tròn|Bánh xe) đường kính " + U, t): return {"k": "tron", "d": lb(m[1], m[2])}
+    if m := _m(r"hình tròn có chu vi " + U, t): return {"k": "tron", "r": "?", "c": lb(m[1], m[2])}
+    if m := _m(r"[Hh]ình vuông cạnh " + U, t): return {"k": "vuong", "canh": lb(m[1], m[2])}
+    if m := _m(r"[Hh]ình vuông có chu vi " + U, t): return {"k": "vuong", "canh": "?", "cv": lb(m[1], m[2])}
+    if m := _m(r"hình chữ nhật dài " + U + r", rộng " + U, t): return {"k": "hcn", "dai": lb(m[1], m[2]), "rong": lb(m[3], m[4])}
+    return None
+
 def tidy(q):
     for k in ("q", "e", "g"):
         if q.get(k): q[k] = group(q[k])
     if q["t"] in ("mc", "xep"): q["o"] = [group(str(o)) for o in q["o"]]
+    h = None if "h" in q else hinh_cua(q["q"])
+    if h: q["h"] = h
     return q
 
 def bank(bai, lv, seed):
@@ -180,8 +216,9 @@ def bank(bai, lv, seed):
         g = G[srcs[(tries - 1) % len(srcs)] if len(srcs) > 1 else srcs[0]]
         random.seed(r.random())
         q = g(lv, r)
-        if q["q"] in seen: continue
-        q = tidy(q); check(q, bai, lv); seen.add(q["q"]); out.append(q)
+        q = tidy(q); key = q["q"] + json.dumps(q.get("h"), sort_keys=True)
+        if key in seen: continue
+        check(q, bai, lv); seen.add(key); out.append(q)
     return out
 
 os.makedirs(OUT, exist_ok=True)
