@@ -4,6 +4,7 @@ from cd1_3 import *
 from cd1_3 import _b3fix
 from cd4_7 import *
 from cd8_11 import *
+from ghinho import G as GHINHO
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "../lop5/data/toan5"
 SO_CAU = {"de": 14, "vua": 14, "kho": 10}
@@ -224,7 +225,7 @@ def bank(bai, lv, seed):
 os.makedirs(OUT, exist_ok=True)
 tong = 0; thieu = []
 for ci, (ten, a, b, ghinho) in enumerate(CHUDE, 1):
-    data = {"cd": ci, "ten": ten, "ghinho": ghinho, "bai": {}}
+    data = {"cd": ci, "ten": ten, "ghinho": GHINHO[ci], "bai": {}}
     for bai in range(a, b + 1):
         e = {"hoc": HOC.get(bai, [])}
         for lv in ("de", "vua", "kho"):

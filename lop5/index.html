@@ -64,8 +64,16 @@ button.btn{background:var(--acc);border-color:var(--acc);color:#fff;text-align:c
 .ans input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .fb{margin-top:10px;font-weight:700}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}.fb .e{display:block;font-weight:500;color:var(--ink)}
 .o.sel{border-color:var(--acc);background:light-dark(#eef4ff,#232a38)}
-.ghinho{background:light-dark(#fff6d6,#2b2614);border-left:6px solid var(--star);border-radius:12px;padding:12px 16px;margin:6px 0 12px}
-.ghinho b{display:block;margin-bottom:4px}.ghinho ul{margin:0;padding-left:1.2em}.ghinho li{margin:3px 0;font-size:16px}
+.ghinho{background:light-dark(#fff8e1,#2b2614);border-radius:14px;padding:12px;margin:6px 0 12px}
+.ghinho .gt{display:block;font-size:18px;margin:0 4px 10px}
+.thes{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.the{background:var(--card);border-radius:12px;padding:12px;border-top:5px solid var(--star);display:flex;flex-direction:column;gap:8px}
+.the .tt{font-weight:800;display:flex;align-items:center;gap:8px;font-size:16px}
+.the .so{flex:none;width:26px;height:26px;border-radius:50%;background:var(--star);color:#23262f;display:grid;place-items:center;font-size:14px}
+.the .f{font-size:19px;font-weight:800;color:var(--acc);line-height:1.35}
+.the .vd{font-size:15px;color:var(--ink)}.the .vd b{color:#16a05d;margin-right:4px}
+.the .meo{font-size:15px;background:light-dark(#f3ecff,#2a2238);border-radius:8px;padding:6px 8px}.the .meo b{color:#8e5ed6;margin-right:4px}
+.the .mini .hinhbox{margin:0;padding:2px;background:transparent}.the .mini svg{max-width:200px !important}
 .levels{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin:6px 0 12px}
 .lv{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;min-height:64px}
 .lv b{display:block;font-size:18px}.lv span{font-size:13px;color:var(--mut)}.lv .best{color:var(--star);font-size:13px;font-weight:800}
@@ -159,7 +167,11 @@ function home() {
 }
 
 /* ---------- Danh sách bài của một môn ---------- */
-function ghiNhoBox(cd) { return `<div class="ghinho"><b>Điểm cần ghi nhớ – ${esc(cd.ten)}</b><ul>${cd.ghinho.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>`; }
+function theHtml(c, i) {
+  if (typeof c === 'string') return `<div class="the"><div class="f">${esc(c)}</div></div>`;
+  return `<div class="the"><div class="tt"><span class="so">${i + 1}</span>${esc(c.t)}</div>${c.h && window.HV ? `<div class="mini">${window.HV(c.h)}</div>` : ''}<div class="f">${esc(c.f)}</div>
+    ${c.vd ? `<div class="vd"><b>Ví dụ</b> ${esc(c.vd)}</div>` : ''}${c.meo ? `<div class="meo"><b>Mẹo nhớ</b> ${esc(c.meo)}</div>` : ''}</div>`; }
+function ghiNhoBox(cd) { return `<div class="ghinho"><b class="gt">Điểm cần ghi nhớ – ${esc(cd.ten)}</b><div class="thes">${cd.ghinho.map(theHtml).join('')}</div></div>`; }
 function stars(n) { return n == null ? '' : '★'.repeat(n) + '<i>' + '★'.repeat(5 - n) + '</i>'; }
 function subject(s) {
   let k = 0; const bank = !!BANK[s.id];
@@ -202,7 +214,7 @@ function bankLesson(s, n, l) {
   loadCd(s.id, cdN).then(cd => {
     const b = cd.bai[String(n)];
     document.getElementById('src').textContent = 'Nguồn: bài tập tự soạn theo yêu cầu cần đạt của bài trong SGK Toán 5 (KNTT); đáp án đã kiểm bằng máy.' + (l && l.nguon ? ' ' + l.nguon : '');
-    const hoc = b.hoc && b.hoc.length ? b.hoc : cd.ghinho;
+    const hoc = b.hoc && b.hoc.length ? b.hoc : cd.ghinho.map(c => typeof c === 'string' ? c : c.t + ': ' + c.f);
     document.getElementById('body').innerHTML = `
       <section class="panel"><h2>Em đã học</h2><ul class="learn">${hoc.map(h => `<li>${esc(h)}</li>`).join('')}</ul>${ghiNhoBox(cd)}</section>
       <section class="panel"><h2>Thực hành</h2>
