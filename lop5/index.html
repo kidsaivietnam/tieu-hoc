@@ -343,7 +343,7 @@ function runQuiz(box, qs, opt) {
   let done = false; const t0 = Date.now();
   const body = (q, i, test = opt.test) => {
     const lvt = q.lv ? `<span class="lvtag ${q.lv}">${LV[q.lv].ten}</span>` : '';
-    let h = `<p>Câu ${i + 1}. ${esc(q.q)}${lvt}</p>` + (q.h ? HV(q.h) : '');
+    let h = `<p>Câu ${i + 1}. ${phanSo(q.q)}${lvt}</p>` + (q.h ? HV(q.h) : '');
     if (q.t === 'mc') h += `<div class="opts">${q.o.map((o, j) => `<button class="o" data-i="${i}" data-v="${j}">${esc(o)}</button>`).join('')}</div>`;
     else if (q.t === 'ds') h += `<div class="dsbtn"><button class="o" data-i="${i}" data-v="1">Đúng</button><button class="o" data-i="${i}" data-v="0">Sai</button></div>`;
     else if (q.t === 'so') h += `<div class="ans"><input id="in${i}" inputmode="decimal" autocomplete="off" placeholder="Nhập số" aria-label="Đáp án câu ${i + 1}">${q.dv ? `<span>${esc(q.dv)}</span>` : ''}${test ? '' : `<button class="btn" data-chk="${i}">Kiểm tra</button>`}</div>`;

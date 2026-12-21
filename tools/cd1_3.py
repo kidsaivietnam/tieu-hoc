@@ -138,29 +138,43 @@ def b6(lv, r):  # Cộng, trừ hai phân số khác mẫu
         return ps(f"Tính: {a}/{b} + {c}/{d} (rút gọn nếu được)", x + y, f"Quy đồng mẫu số rồi cộng: {a}/{b} + {c}/{d} = {vn(x+y)}.", "Quy đồng mẫu số trước.")
     return ps(f"Tính: {a}/{b} − {c}/{d} (rút gọn nếu được)", x - y, f"Quy đồng mẫu số rồi trừ: {a}/{b} − {c}/{d} = {vn(x-y)}.", "Quy đồng mẫu số trước.")
 
-def b7(lv, r):  # Hỗn số
-    q, d = r.randint(1, 9), r.randint(2, 9); n = r.randint(1, d - 1); fr = F(q * d + n, d)
-    k = r.randint(0, 2)
+def b7(lv, r):  # Hỗn số — theo SGK Toán 5 KNTT bài 7 (trang 23–25): đọc, viết hỗn số; phần nguyên, phần phân số;
+    # viết hỗn số thành tổng; chuyển hỗn số thành phân số thập phân. Không có so sánh hỗn số.
+    k = r.randint(*{"de": (0, 2), "vua": (1, 3), "kho": (2, 3)}[lv])
     if k == 0:
-        return ps(f"Chuyển hỗn số {q} {n}/{d} thành phân số.", fr, f"{q} {n}/{d} = ({q} × {d} + {n})/{d} = {q*d+n}/{d}.", "Lấy phần nguyên nhân mẫu số rồi cộng tử số.", toigian=False)
+        q, d = r.randint(1, 9), r.randint(2, 9); n = r.randint(1, d - 1)
+        return nhieu(f"Hỗn số {{{q}|{n}/{d}}} có phần nguyên là bao nhiêu? Phần phân số có tử số và mẫu số là bao nhiêu?",
+                     ["phần nguyên", "tử số", "mẫu số"], [q, n, d],
+                     f"Phần nguyên là {q}, phần phân số là {n}/{d}.",
+                     "Hỗn số gồm phần nguyên (số đứng trước) và phần phân số bé hơn 1 (đứng sau).")
     if k == 1:
-        return nhieu(f"Viết phân số {q*d+n}/{d} thành hỗn số: phần nguyên là bao nhiêu, phần phân số có tử số là bao nhiêu (mẫu số {d})?", ["phần nguyên", "tử số"], [q, n],
-                     f"{q*d+n} : {d} = {q} dư {n}. Vậy {q*d+n}/{d} = {q} {n}/{d}.", "Chia tử số cho mẫu số.")
-    q2, n2 = r.randint(1, 9), r.randint(1, d - 1); fr2 = F(q2 * d + n2, d)
-    if fr == fr2: return b7(lv, r)
-    return mc(r, f"Chọn dấu thích hợp: {q} {n}/{d} … {q2} {n2}/{d}", ">" if fr > fr2 else "<", ["<", ">", "="],
-              f"So phần nguyên trước, bằng nhau thì so phần phân số.")
+        q, d = r.randint(1, 9), r.randint(3, 15); n = r.randint(1, d - 1)
+        dung = f"{q} + {n}/{d}"
+        return mc(r, f"Hỗn số {{{q}|{n}/{d}}} viết thành tổng là:", dung, [f"{q} × {n}/{d}", f"{n} + {q}/{d}", f"{q} − {n}/{d}"],
+                  f"{q} {n}/{d} = {q} + {n}/{d}.", "Hỗn số bằng phần nguyên cộng với phần phân số.")
+    d = 10 if lv == "de" or r.random() < 0.5 else 100
+    q = r.randint(1, 9); n = r.randint(1, d - 1); t = q * d + n
+    if k == 2:
+        c = ps(f"Chuyển hỗn số {{{q}|{n}/{d}}} thành phân số thập phân.", F(t, d),
+               f"{q} {n}/{d} = ({q} × {d} + {n})/{d} = {t}/{d}.",
+               f"Con lấy phần nguyên nhân với mẫu số {d} rồi cộng với tử số để được tử số mới; mẫu số vẫn là {d}.", toigian=False)
+        c["a"] = [t, d]; c["mau"] = d
+        return c
+    return nhieu(f"Viết phân số thập phân {t}/{d} thành hỗn số: phần nguyên là bao nhiêu, tử số của phần phân số là bao nhiêu (mẫu số {d})?",
+                 ["phần nguyên", "tử số"], [q, n], f"{t} : {d} = {q} dư {n}. Vậy {t}/{d} = {q} {n}/{d}.", "Chia tử số cho mẫu số.")
 
-DO_DAI = [("km", 1000), ("hm", 100), ("dam", 10), ("m", 1), ("dm", D("0.1")), ("cm", D("0.01")), ("mm", D("0.001"))]
-KL = [("tấn", 1000), ("tạ", 100), ("yến", 10), ("kg", 1), ("hg", D("0.1")), ("dag", D("0.01")), ("g", D("0.001"))]
+# Chỉ dùng đơn vị có trong Chương trình GDPT 2018 (TT 32/2018) đến lớp 5: không có hm, dam, hg, dag.
+DO_DAI = [("km", 1000), ("m", 1), ("dm", D("0.1")), ("cm", D("0.01")), ("mm", D("0.001"))]
+KL = [("tấn", 1000), ("tạ", 100), ("yến", 10), ("kg", 1), ("g", D("0.001"))]
 
 def b8(lv, r):  # Ôn tập hình học và đo lường
     k = r.randint(0, 3)
     if k == 0:
         bang = r.choice([DO_DAI, KL]); i, j = sorted(r.sample(range(len(bang)), 2))
-        if j - i > 3: j = i + r.randint(1, 3)
-        n = r.randint(2, 90); v = D(n) * D(bang[i][1]) / D(bang[j][1])
-        return so(f"{n} {bang[i][0]} = ? {bang[j][0]}", v, f"Mỗi đơn vị gấp 10 lần đơn vị liền sau: {n} {bang[i][0]} = {vn(v)} {bang[j][0]}.", "Đơn vị lớn đổi ra đơn vị bé: nhân.", bang[j][0])
+        if j - i > 2: j = i + r.randint(1, 2)
+        n = r.randint(2, 90); k_ = D(bang[i][1]) / D(bang[j][1]); v = D(n) * k_
+        return so(f"{n} {bang[i][0]} = ? {bang[j][0]}", v, f"1 {bang[i][0]} = {vn(k_)} {bang[j][0]} nên {n} {bang[i][0]} = {vn(v)} {bang[j][0]}.",
+                  f"Vì 1 {bang[i][0]} = {vn(k_)} {bang[j][0]}, nên khi đổi {bang[i][0]} ra {bang[j][0]} con nhân với {vn(k_)}.", bang[j][0])
     if k == 1:
         a, b = r.randint(12, 60), r.randint(5, 40)
         return so(f"Hình chữ nhật dài {a} cm, rộng {b} cm. Chu vi là bao nhiêu xăng-ti-mét?", (a + b) * 2, f"({a} + {b}) × 2 = {(a+b)*2} (cm).", "Chu vi = (dài + rộng) × 2", "cm")

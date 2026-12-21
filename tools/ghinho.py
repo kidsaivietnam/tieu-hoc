@@ -13,7 +13,7 @@ G = {
  {"t": "So sánh phân số khác mẫu", "f": "Quy đồng mẫu rồi so tử", "vd": "{3/4} và {5/9} → {27/36} > {20/36}"},
  {"t": "Cộng, trừ phân số", "f": "Cùng mẫu: giữ mẫu, cộng trừ tử", "vd": "{2/7} + {3/7} = {5/7}. Khác mẫu: quy đồng trước"},
  {"t": "Nhân, chia phân số", "f": "Nhân: tử × tử, mẫu × mẫu. Chia: nhân phân số đảo ngược", "vd": "{2/3} : {4/5} = {2/3} × {5/4} = {5/6}"},
- {"t": "Hỗn số", "f": "{2|1/3} = 2 + {1/3}", "vd": "{2|1/3} = {2 × 3 + 1/3} = {7/3}", "meo": "Hỗn số gồm phần nguyên (2) và phần phân số ({1/3}). Đổi ra phân số: nguyên × mẫu + tử, giữ nguyên mẫu"},
+ {"t": "Hỗn số", "f": "{2|3/10} = 2 + {3/10}", "vd": "{2|3/10} = {2 × 10 + 3/10} = {23/10}", "meo": "Hỗn số gồm phần nguyên (2) và phần phân số bé hơn 1 ({3/10}). Đọc là: hai và ba phần mười"},
 ],
 2: [
  {"t": "Số thập phân", "f": "Phần nguyên , phần thập phân", "vd": "12,345: phần nguyên 12; phần thập phân 345"},
