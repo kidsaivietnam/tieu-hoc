@@ -34,7 +34,7 @@ def b20(lv, r):  # Phép trừ
             return so(f"Tính: {vn(a)} − {vn(b)}", a - b, f"Viết {vn(a)} thành {vn(a)},00 rồi trừ: {vn(a-b)}.", f"{vn(a)} = {vn(a)},00")
         if k == 1:
             x, b = rd(r, 1, 30, 2), rd(r, 1, 30, 1)
-            return so(f"Tìm x: x + {vn(b)} = {vn(x+b)}", x, f"x = {vn(x+b)} − {vn(b)} = {vn(x)}.", "Số hạng = Tổng − Số hạng kia.")
+            return so(f"Tìm số thích hợp thay cho ?: ? + {vn(b)} = {vn(x+b)}", x, f"x = {vn(x+b)} − {vn(b)} = {vn(x)}.", "Số hạng = Tổng − Số hạng kia.")
         a, b, c = rd(r, 20, 50, 1), rd(r, 1, 9, 1), rd(r, 1, 9, 1)
         return so(f"Tính: {vn(a)} − {vn(b)} − {vn(c)}", a - b - c, f"{vn(a)} − ({vn(b)} + {vn(c)}) = {vn(a)} − {vn(b+c)} = {vn(a-b-c)}.", "a − b − c = a − (b + c)")
     a, b = rd(r, 20, 60, 1), rd(r, 2, 10, 2)
@@ -52,8 +52,9 @@ def b21(lv, r):  # Phép nhân
             return so(f"Tính: {vn(a)} × {vn(b)}", a * b, f"{vn(a)} × {vn(b)} = {vn(a*b)}.", "Đếm tổng số chữ số phần thập phân ở hai thừa số.")
         if k == 1:
             a, b = rd(r, 1, 10, 2), rd(r, 1, 10, 1)
+            while (a * b * 1000) % 10 == 0: a, b = rd(r, 1, 10, 2), rd(r, 1, 10, 1)
             n = len(vn(a).split(",")[1]) + len(vn(b).split(",")[1])
-            return so(f"Tích {vn(a)} × {vn(b)} có mấy chữ số ở phần thập phân (kể cả chữ số 0 ở cuối, trước khi bỏ)?", n, f"{len(vn(a).split(',')[1])} + {len(vn(b).split(',')[1])} = {n} chữ số.", "Cộng số chữ số phần thập phân của hai thừa số.")
+            return so(f"Không thực hiện phép tính, hãy cho biết tích {vn(a)} × {vn(b)} có bao nhiêu chữ số ở phần thập phân.", n, f"{len(vn(a).split(',')[1])} + {len(vn(b).split(',')[1])} = {n} chữ số.", "Cộng số chữ số phần thập phân của hai thừa số.")
         a = rd(r, 1, 20, 1)
         return so(f"Tính bằng cách thuận tiện: 2,5 × {vn(a)} × 4", a * 10, f"(2,5 × 4) × {vn(a)} = 10 × {vn(a)} = {vn(a*10)}.", "2,5 × 4 = 10")
     a, b = rd(r, 2, 15, 1), rd(r, 2, 10, 1)
@@ -78,7 +79,7 @@ def b22(lv, r):  # Phép chia
             b = rd(r, 0, 3, 1) or D("0.5"); q = r.randint(2, 40)
             return so(f"Tính: {vn(q*b)} : {vn(b)}", q, f"Chuyển dấu phẩy sang phải 1 chữ số ở cả hai số: {vn(q*b*10)} : {vn(b*10)} = {q}.", "Bỏ dấu phẩy ở số chia.")
         b = rd(r, 0, 1, 2); q = r.randint(2, 50)
-        return mc(r, f"Muốn tính {vn(q*b)} : {vn(b)}, con đổi thành phép chia nào?", f"{vn(q*b*100)} : {vn(b*100)}",
+        return mc(r, f"Phép chia {vn(q*b)} : {vn(b)} có cùng kết quả với phép chia nào dưới đây?", f"{vn(q*b*100)} : {vn(b*100)}",
                   [f"{vn(q*b*10)} : {vn(b*100)}", f"{vn(q*b)} : {vn(b*100)}", f"{vn(q*b*100)} : {vn(b*10)}"],
                   f"Số chia có 2 chữ số thập phân: chuyển dấu phẩy 2 chữ số ở cả hai số. Kết quả {q}.", "Đếm chữ số phần thập phân của số chia.")
     k = r.randint(0, 1)
@@ -98,15 +99,15 @@ def b23(lv, r):  # × : với 10, 100, 1000; 0,1 …
     n = len(str(m)) - 1
     if lv == "kho":
         kg = rd(r, 1, 90, 1)
-        return so(f"Một bao xi măng nặng {vn(kg)} kg. {vn(m)} bao như thế nặng bao nhiêu tấn?", kg * m / 1000,
+        return so(f"Một bao gạo nặng {vn(kg)} kg. Hỏi {vn(m)} bao gạo như thế nặng bao nhiêu tấn?", kg * m / 1000,
                   f"{vn(kg)} × {vn(m)} = {vn(kg*m)} (kg) = {vn(kg*m/1000)} tấn.", "Nhân rồi đổi ra tấn (: 1 000).", "tấn")
     return so(f"Tính: {vn(x)} {op} {shown}", res, f"Chuyển dấu phẩy sang {huong} {n} chữ số: {vn(res)}.", "Nhân 10, 100… hoặc chia 0,1, 0,01… thì dấu phẩy sang phải.")
 
 # Bài 24: câu cố định từ SGK (trang 89) dùng cho mọi mức, cộng thêm trộn chủ đề 4
 def b24_fixed():
     return {"vua": [so("Tấm bản đồ hình chữ nhật dài 2,97 dm, rộng 2,1 dm. Diện tích tấm bản đồ là bao nhiêu đề-xi-mét vuông?", D("2.97") * D("2.1"), "2,97 × 2,1 = 6,237 (dm²).", "Dài × rộng", "dm²")],
-            "kho": [so("Bạn Việt gấp đôi tấm bản đồ (6,237 dm²) rồi gấp đôi thêm lần nữa. Diện tích hình chữ nhật nhỏ là bao nhiêu đề-xi-mét vuông?", D("6.237") / 4, "Gấp đôi 2 lần được 4 phần bằng nhau: 6,237 : 4 = 1,55925 (dm²).", "Gấp đôi 2 lần thì có mấy phần?", "dm²"),
-                    nhieu("Hai năm trang trại bán 21,56 tấn cá chẽm, năm thứ hai nhiều hơn năm thứ nhất 2,7 tấn. Mỗi năm bán bao nhiêu tấn?", ["năm thứ nhất", "năm thứ hai"], [D("9.43"), D("12.13")],
+            "kho": [so("Tấm bản đồ có diện tích 6,237 dm². Bạn Việt gấp đôi tấm bản đồ, rồi gấp đôi thêm một lần nữa. Hỏi diện tích mỗi hình chữ nhật nhỏ tạo thành là bao nhiêu đề-xi-mét vuông?", D("6.237") / 4, "Gấp đôi 2 lần được 4 phần bằng nhau: 6,237 : 4 = 1,55925 (dm²).", "Gấp đôi 2 lần thì có mấy phần?", "dm²"),
+                    nhieu("Trong hai năm, một trang trại bán được 21,56 tấn cá chẽm. Năm thứ hai bán được nhiều hơn năm thứ nhất 2,7 tấn. Hỏi mỗi năm trang trại bán được bao nhiêu tấn cá chẽm?", ["năm thứ nhất", "năm thứ hai"], [D("9.43"), D("12.13")],
                           "Năm thứ nhất: (21,56 − 2,7) : 2 = 9,43 (tấn). Năm thứ hai: 21,56 − 9,43 = 12,13 (tấn).", "Số bé = (Tổng − Hiệu) : 2")]}
 
 # ===================== CHỦ ĐỀ 5. HÌNH PHẲNG =====================
@@ -162,7 +163,7 @@ def b27(lv, r):  # Đường tròn
 def b28(lv, r):  # Thực hành: hình ghép
     a, b = r.randint(6, 20), r.randint(4, 12); h = r.randint(3, 10)
     if lv == "de":
-        return so(f"Một hình gồm hình chữ nhật {a} cm × {b} cm và một hình vuông cạnh {b} cm ghép cạnh nhau. Diện tích cả hình là bao nhiêu xăng-ti-mét vuông?", a * b + b * b,
+        return so(f"Một hình gồm một hình chữ nhật dài {a} cm, rộng {b} cm và một hình vuông cạnh {b} cm ghép cạnh nhau. Diện tích cả hình là bao nhiêu xăng-ti-mét vuông?", a * b + b * b,
                   f"{a} × {b} + {b} × {b} = {a*b} + {b*b} = {a*b+b*b} (cm²).", "Cộng diện tích các phần.", "cm²")
     if lv == "vua":
         return so(f"Mảnh đất gồm hình chữ nhật dài {a} m, rộng {b} m và hình tam giác có đáy {b} m, chiều cao {h} m ghép vào. Diện tích mảnh đất là bao nhiêu mét vuông?", a * b + D(b * h) / 2,
@@ -176,7 +177,7 @@ def b36(lv, r):  # Tỉ số. Tỉ số phần trăm
     k = r.randint(0, 3)
     if k == 0:
         a, b = r.randint(2, 30), r.randint(2, 30)
-        return ps(f"Lớp có {a} bạn nam và {b} bạn nữ. Tỉ số của số bạn nam và số bạn nữ là (viết dạng phân số tối giản):", F(a, b), f"Tỉ số là {a} : {b} = {vn(F(a,b))}.", "Tỉ số a và b là a : b")
+        return ps(f"Lớp có {a} bạn nam và {b} bạn nữ. Viết tỉ số của số bạn nam và số bạn nữ dưới dạng phân số tối giản.", F(a, b), f"Tỉ số là {a} : {b} = {vn(F(a,b))}.", "Tỉ số a và b là a : b")
     if k == 1:
         p = r.choice([10, 20, 25, 40, 50, 75, 5, 15])
         return ps(f"Viết {p}% thành phân số tối giản.", F(p, 100), f"{p}% = {p}/100 = {vn(F(p,100))}.", "% nghĩa là phần trăm: chia cho 100.")
@@ -184,7 +185,7 @@ def b36(lv, r):  # Tỉ số. Tỉ số phần trăm
         p = r.randint(1, 99)
         return so(f"Viết {p}% thành số thập phân.", D(p) / 100, f"{p}% = {p}/100 = {vn(D(p)/100)}.", "Chia cho 100.")
     fr = r.choice([F(1, 2), F(1, 4), F(3, 4), F(1, 5), F(2, 5), F(3, 10), F(7, 20)])
-    return so(f"Viết phân số {vn(fr)} thành tỉ số phần trăm (chỉ ghi số).", fr * 100, f"{vn(fr)} = {int(fr*100)}/100 = {int(fr*100)}%.", "Đổi thành phân số có mẫu 100.", "%")
+    return so(f"Viết phân số {{{vn(fr)}}} thành tỉ số phần trăm.", fr * 100, f"{vn(fr)} = {int(fr*100)}/100 = {int(fr*100)}%.", "Đổi thành phân số có mẫu 100.", "%")
 
 def b37(lv, r):  # Tỉ lệ bản đồ
     tl = r.choice([1000, 10000, 100000, 1000000, 500000, 2000])
@@ -203,24 +204,31 @@ def _tl(r, lv):
     m, n = r.randint(1, 5), r.randint(2, 7)
     while m == n: n = r.randint(2, 7)
     k = r.randint(2, 25) * (1 if lv == "de" else r.randint(1, 4))
+    from math import gcd
+    g = gcd(m, n); m, n, k = m // g, n // g, k * g   # tỉ số luôn là phân số tối giản như đề của cô
+    if m == n or n == 1 and m == 1: return _tl(r, lv)
     return m, n, k
 
 def b38(lv, r):  # Tổng và tỉ số
     m, n, k = _tl(r, lv); T = (m + n) * k
     names = r.choice([("bạn nam", "bạn nữ", "bạn"), ("cây cam", "cây bưởi", "cây"), ("quyển truyện", "quyển sách giáo khoa", "quyển")])
     if lv == "de":
-        return so(f"Tổng hai số là {T}. Tỉ số của số bé và số lớn là {min(m,n)}/{max(m,n)}. Số bé là bao nhiêu?", min(m, n) * k,
+        return so(f"Tổng của hai số là {T}. Tỉ số của số bé và số lớn là {{{min(m,n)}/{max(m,n)}}}. Tìm số bé.", min(m, n) * k,
                   f"Tổng số phần: {m} + {n} = {m+n}. Giá trị 1 phần: {T} : {m+n} = {k}. Số bé: {k} × {min(m,n)} = {min(m,n)*k}.", "Tìm tổng số phần bằng nhau trước.")
-    return nhieu(f"Có tất cả {T} {names[2]} gồm {names[0]} và {names[1]}. Số {names[0]} bằng {m}/{n} số {names[1]}. Mỗi loại có bao nhiêu?", [names[0], names[1]], [m * k, n * k],
+    return nhieu(f"Có tất cả {T} {names[2]}, gồm {names[0]} và {names[1]}. Số {names[0]} bằng {{{m}/{n}}} số {names[1]}. Hỏi có bao nhiêu {names[0]}, bao nhiêu {names[1]}?", [names[0], names[1]], [m * k, n * k],
                  f"Tổng số phần: {m} + {n} = {m+n}. 1 phần: {T} : {m+n} = {k}. {names[0].capitalize()}: {k} × {m} = {m*k}; {names[1]}: {T} − {m*k} = {n*k}.", "Vẽ sơ đồ: " + f"{m} phần và {n} phần.")
 
 def b39(lv, r):  # Hiệu và tỉ số
     m, n, k = _tl(r, lv); m, n = min(m, n), max(m, n); H = (n - m) * k
     if lv == "de":
-        return so(f"Hiệu hai số là {H}. Tỉ số của số bé và số lớn là {m}/{n}. Số lớn là bao nhiêu?", n * k,
+        return so(f"Hiệu của hai số là {H}. Tỉ số của số bé và số lớn là {{{m}/{n}}}. Tìm số lớn.", n * k,
                   f"Hiệu số phần: {n} − {m} = {n-m}. 1 phần: {H} : {n-m} = {k}. Số lớn: {k} × {n} = {n*k}.", "Tìm hiệu số phần bằng nhau trước.")
-    ten = r.choice([("thùng thứ nhất", "thùng thứ hai", "l dầu"), ("lớp 5A", "lớp 5B", "kg giấy vụn"), ("số thứ nhất", "số thứ hai", "")])
-    return nhieu(f"{ten[1].capitalize()} hơn {ten[0]} {H} {ten[2]}. {ten[0].capitalize()} bằng {m}/{n} {ten[1]}. Tìm mỗi bên.".replace("  ", " ").replace(" .", "."),
+    de = r.choice([
+        f"Thùng thứ hai có nhiều hơn thùng thứ nhất {H} l dầu. Số dầu ở thùng thứ nhất bằng {{{m}/{n}}} số dầu ở thùng thứ hai. Hỏi mỗi thùng có bao nhiêu lít dầu?|thùng thứ nhất|thùng thứ hai",
+        f"Lớp 5B thu gom được nhiều hơn lớp 5A {H} kg giấy vụn. Số giấy vụn của lớp 5A bằng {{{m}/{n}}} số giấy vụn của lớp 5B. Hỏi mỗi lớp thu gom được bao nhiêu ki-lô-gam giấy vụn?|lớp 5A|lớp 5B",
+        f"Số thứ hai lớn hơn số thứ nhất {H} đơn vị. Số thứ nhất bằng {{{m}/{n}}} số thứ hai. Tìm hai số đó.|số thứ nhất|số thứ hai"])
+    de, a0, a1 = de.split("|"); ten = (a0, a1)
+    return nhieu(de,
                  [ten[0], ten[1]], [m * k, n * k],
                  f"Hiệu số phần: {n} − {m} = {n-m}. 1 phần: {H} : {n-m} = {k}. {ten[0].capitalize()}: {k} × {m} = {m*k}; {ten[1]}: {m*k} + {H} = {n*k}.", "Vẽ sơ đồ hai đoạn, đếm số phần chênh.")
 
@@ -229,11 +237,11 @@ def b40(lv, r):  # Tỉ số phần trăm của hai số
     a = D(b) * p / 100
     if a != int(a): return b40(lv, r)
     if lv == "de":
-        return so(f"Tìm tỉ số phần trăm của {vn(a)} và {b} (chỉ ghi số).", p, f"{vn(a)} : {b} = {vn(a/b)} = {p}%.", "Chia rồi nhân 100.", "%")
+        return so(f"Tìm tỉ số phần trăm của {vn(a)} và {b}.", p, f"{vn(a)} : {b} = {vn(a/b)} = {p}%.", "Chia rồi nhân 100.", "%")
     if b <= 50:
-        q = f"Lớp có {b} học sinh, trong đó {vn(a)} bạn đạt loại giỏi. Số bạn đạt loại giỏi chiếm bao nhiêu phần trăm số học sinh cả lớp?"
+        q = f"Lớp có {b} học sinh, trong đó có {vn(a)} bạn tham gia câu lạc bộ thể thao. Hỏi số bạn tham gia câu lạc bộ thể thao chiếm bao nhiêu phần trăm số học sinh cả lớp?"
     else:
-        q = f"Cửa hàng nhập {b} kg gạo, đã bán {vn(a)} kg. Đã bán bao nhiêu phần trăm số gạo?"
+        q = f"Một cửa hàng nhập về {b} kg gạo và đã bán được {vn(a)} kg. Hỏi cửa hàng đã bán được bao nhiêu phần trăm số gạo nhập về?"
     return so(q, p, f"{vn(a)} : {b} = {vn(a/b)} = {p}%.", "Tỉ số % = a : b, rồi nhân 100.", "%")
 
 def b41(lv, r):  # Giá trị phần trăm của một số
@@ -251,7 +259,7 @@ def b42(lv, r):  # Máy tính cầm tay
     if k == 0:
         return mc(r, "Trên máy tính cầm tay, phím nào dùng để xoá toàn bộ và bắt đầu tính lại?", "AC", ["DEL", "=", "%"], "Phím AC xoá hết; DEL xoá một kí tự vừa nhập.")
     a, b = rd(r, 10, 999, 2), rd(r, 1, 99, 2)
-    return so(f"Dùng máy tính cầm tay tính: {vn(a)} × {vn(b)} (ghi đủ kết quả)", a * b, f"{vn(a)} × {vn(b)} = {vn(a*b)}.", "Bấm số, phím ×, số, rồi phím =. Dấu phẩy trên máy là dấu chấm.")
+    return so(f"Sử dụng máy tính cầm tay để tính: {vn(a)} × {vn(b)}", a * b, f"{vn(a)} × {vn(b)} = {vn(a*b)}.", "Bấm số, phím ×, số, rồi phím =. Dấu phẩy trên máy là dấu chấm.")
 
 def b43(lv, r):  # Thực hành máy tính cầm tay (bài toán thực tế %)
     lai = r.choice([D("0.4"), D("0.5"), D("0.6")]); tien = r.randint(5, 50) * 1000000

@@ -202,9 +202,76 @@ def hinh_cua(t):
     if m := _m(r"hình chữ nhật dài " + U + r", rộng " + U, t): return {"k": "hcn", "dai": lb(m[1], m[2]), "rong": lb(m[3], m[4])}
     return None
 
+# Viết lại đề kiểu SGK/giáo viên: "Một hình … có …. Hỏi … của hình … đó là bao nhiêu …?"
+HINH = [("Hình chữ nhật dài ", "Một hình chữ nhật có chiều dài ", "hình chữ nhật"),
+        ("Chu vi hình chữ nhật dài ", "Một hình chữ nhật có chiều dài ", "hình chữ nhật"),
+        ("Hình hộp chữ nhật dài ", "Một hình hộp chữ nhật có chiều dài ", "hình hộp chữ nhật"),
+        ("Hình vuông cạnh ", "Một hình vuông có cạnh dài ", "hình vuông"),
+        ("Hình lập phương cạnh ", "Một hình lập phương có cạnh dài ", "hình lập phương"),
+        ("Hình tròn bán kính ", "Một hình tròn có bán kính ", "hình tròn"),
+        ("Hình tròn đường kính ", "Một hình tròn có đường kính ", "hình tròn"),
+        ("Tam giác vuông có ", "Một hình tam giác vuông có ", "hình tam giác"),
+        ("Tam giác có đáy ", "Một hình tam giác có độ dài đáy ", "hình tam giác"),
+        ("Tam giác có diện tích ", "Một hình tam giác có diện tích ", "hình tam giác"),
+        ("Hình thang có hai đáy ", "Một hình thang có độ dài hai đáy là ", "hình thang"),
+        ("Hình thang có diện tích ", "Một hình thang có diện tích ", "hình thang")]
+DAI_RONG = re.compile(r"(dài )(\d+(?:,\d+)?)( \w+, (?:chiều )?rộng )(\d+(?:,\d+)?)")
+def van_de(t):
+    m = DAI_RONG.search(t)
+    if m and D(m.group(4).replace(",", ".")) > D(m.group(2).replace(",", ".")):  # chiều dài phải lớn hơn chiều rộng
+        t = t[:m.start()] + m.group(1) + m.group(4) + m.group(3) + m.group(2) + t[m.end():]
+    for cu, moi, ten in HINH:
+        if t.startswith(cu):
+            t = moi + t[len(cu):]
+            t = t.replace(", rộng ", ", chiều rộng ").replace(", cao ", ", chiều cao ")
+            t = t.replace(", đáy ", ", độ dài đáy ").replace(", hai đáy ", ", độ dài hai đáy là ")
+            for dl in ("Diện tích xung quanh", "Diện tích toàn phần", "Diện tích hình vuông", "Diện tích", "Chu vi", "Thể tích", "Đường kính", "Bán kính", "Chiều cao"):
+                t = t.replace(f". {dl} là bao nhiêu", f". Hỏi {dl[0].lower() + dl[1:]} của {ten} đó là bao nhiêu")
+            if cu.startswith("Chu vi"):
+                t = re.sub(r" là bao nhiêu (\S+)\?$", r". Hỏi chu vi của hình chữ nhật đó là bao nhiêu \1?", t)
+            t = t.replace("Hỏi diện tích hình vuông của hình vuông đó", "Hỏi diện tích của hình vuông đó")
+            break
+    # các đồ vật hình chữ nhật, hình hộp: "dài …, rộng …, cao …" → "có chiều dài …, chiều rộng …, chiều cao …"
+    SO_DV = r"\d+(?:,\d+)? [^\s,.]+"
+    t = re.sub(rf"(hình chữ nhật|hình hộp chữ nhật|trong lòng) dài ({SO_DV}), rộng ({SO_DV})(, cao ({SO_DV}))?",
+               lambda m: f"{m.group(1)} có chiều dài {m.group(2)}, chiều rộng {m.group(3)}" + (f", chiều cao {m.group(5)}" if m.group(4) else ""), t)
+    t = t.replace("trong lòng có chiều dài", "trong lòng bể có chiều dài")
+    for a, b in ((". Diện tích khu đất là", ". Hỏi diện tích khu đất đó là"), (". Diện tích mảnh vườn là", ". Hỏi diện tích mảnh vườn đó là"),
+                 (". Diện tích tấm bản đồ là", ". Hỏi diện tích tấm bản đồ đó là"), (". Thửa ruộng thu được", ". Hỏi thửa ruộng đó thu được"),
+                 (". Diện tích mảnh đất là", ". Hỏi diện tích mảnh đất đó là"), (". Diện tích cả hình là", ". Hỏi diện tích của cả hình là"),
+                 (". Bể chứa được", ". Hỏi bể chứa được"), (". Trong bể có", ". Hỏi trong bể có"), (". Xe đi hết", ". Hỏi xe đi hết"),
+                 ("Thửa ruộng hình chữ nhật có", "Một thửa ruộng hình chữ nhật có"), ("Mảnh vườn hình chữ nhật có", "Một mảnh vườn hình chữ nhật có"),
+                 ("Bể nước hình hộp", "Một bể nước hình hộp"), ("Bể nước trong lòng bể", "Một bể nước hình hộp chữ nhật trong lòng bể"),
+                 ("Mảnh đất gồm", "Một mảnh đất gồm"), ("Quãng đường dài", "Một quãng đường dài"),
+                 (". Bán kính là bao nhiêu", ". Hỏi bán kính của hình tròn đó là bao nhiêu"),
+                 ("Thửa ruộng hình thang có hai đáy", "Một thửa ruộng hình thang có độ dài hai đáy là"), (". Mỗi mét vuông thu ", ". Mỗi mét vuông thu hoạch được "),
+                 (". Thửa ruộng thu bao nhiêu", ". Hỏi thửa ruộng đó thu hoạch được bao nhiêu"), (". Diện tích bìa làm hộp là", ". Hỏi diện tích bìa dùng để làm cái hộp đó là"),
+                 (". Quãng đường từ nhà đến trường dài", ". Hỏi quãng đường từ nhà đến trường dài"), (", quãng đường đó dài bao nhiêu", ", quãng đường đó dài bao nhiêu"),
+                 (". Phần hình vuông nằm ngoài hình tròn có diện tích bao nhiêu", ". Hỏi phần hình vuông nằm ngoài hình tròn có diện tích là bao nhiêu"),
+                 ("Bạn đạp xe đến trường", "Bạn An đạp xe đến trường"), ("Bạn đạp xe với vận tốc", "Bạn An đạp xe với vận tốc"),
+                 ("Trên bản đồ tỉ lệ 1 : 100 000, quãng đường đó dài", "Hỏi trên bản đồ tỉ lệ 1 : 100 000, quãng đường đó dài")):
+        t = t.replace(a, b)
+    m = re.match(r"Bản đồ tỉ lệ 1 : ([\d ]+)\. Đoạn (\d+) cm trên bản đồ ứng với bao nhiêu (\S+) thật\?$", t)
+    if m: t = f"Trên bản đồ tỉ lệ 1 : {m.group(1)}, một đoạn đường dài {m.group(2)} cm. Hỏi độ dài thật của đoạn đường đó là bao nhiêu {m.group(3)}?"
+    t = re.sub(r"\. Trên bản đồ tỉ lệ (1 : [\d ]+), quãng đường đó dài", r". Hỏi trên bản đồ tỉ lệ \1, quãng đường đó dài", t)
+    t = t.replace("Sắp xếp các số theo thứ tự", "Sắp xếp các số sau theo thứ tự").replace("Sắp xếp các phân số từ bé đến lớn:", "Sắp xếp các phân số sau theo thứ tự từ bé đến lớn:")
+    t = re.sub(r"^Bánh xe đường kính ([^ ]+ m) lăn (\d+) vòng\. Xe đi được", r"Một bánh xe có đường kính \1. Hỏi khi bánh xe lăn được \2 vòng thì xe đi được", t)
+    t = re.sub(r"^Hình lập phương có (thể tích|diện tích toàn phần) (.+?)\. (Cạnh hình lập phương|Cạnh) dài", r"Một hình lập phương có \1 \2. Hỏi cạnh của hình lập phương đó dài", t)
+    t = re.sub(r"^(\d+) hộp bánh như nhau nặng", r"Có \1 hộp bánh như nhau cân nặng tất cả", t)
+    # câu hỏi cuối của bài toán có lời văn bắt đầu bằng "Hỏi" như đề SGK
+    if t.endswith("?") and ". " in t:
+        dau, _, cuoi = t.rpartition(". ")
+        if not re.match(r"(Hỏi|Tìm|Tính|Viết|Chọn|Điền)\b", cuoi):
+            t = dau + ". Hỏi " + cuoi[0].lower() + cuoi[1:]
+    # phân số trong đề hiện xếp chồng như SGK
+    return t
+
 def tidy(q):
+    q["q"] = van_de(q["q"])
     for k in ("q", "e", "g"):
         if q.get(k): q[k] = group(q[k])
+    # phân số trong đề hiện xếp chồng như SGK (sau khi đã nhóm nghìn: 2 199/1 000)
+    q["q"] = re.sub(r"(?<![\d,{|/])(?<!\d )(\d{1,3}(?: \d{3})*)/(\d{1,3}(?: \d{3})*)(?![\d}/])", r"{\1/\2}", q["q"])
     if q["t"] in ("mc", "xep"): q["o"] = [group(str(o)) for o in q["o"]]
     h = None if "h" in q else hinh_cua(q["q"])
     if h: q["h"] = h

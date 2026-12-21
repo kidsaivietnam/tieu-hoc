@@ -10,15 +10,15 @@ def b1(lv, r):  # Ôn tập các số tự nhiên
         s = str(n); i = r.randrange(len(s)); pos = len(s) - 1 - i
         while s[i] == "0": i = r.randrange(len(s)); pos = len(s) - 1 - i
         val = int(s[i]) * 10**pos
-        return so(f"Trong số {vn(n)}, chữ số {s[i]} (ở hàng {HANG[pos]}) có giá trị là bao nhiêu?", val,
+        return so(f"Giá trị của chữ số {s[i]} ở hàng {HANG[pos]} trong số {vn(n)} là bao nhiêu?", val,
                   f"Chữ số {s[i]} ở hàng {HANG[pos]} nên có giá trị {vn(val)}.", "Xem chữ số đó đứng ở hàng nào.")
     if k == 1:
         a = r.randint(10**4, 10**7); b = a + r.choice([-1, 1]) * r.choice([1, 10, 100, 1000, 9000])
-        return mc(r, f"Chọn dấu thích hợp: {vn(a)} … {vn(b)}", ">" if a > b else "<", ["<", ">", "="],
+        return mc(r, f"Điền dấu >, <, = thích hợp vào chỗ chấm: {vn(a)} … {vn(b)}", ">" if a > b else "<", ["<", ">", "="],
                   f"So sánh từng hàng từ trái sang phải: {vn(a)} {'>' if a > b else '<'} {vn(b)}.", "Số nào nhiều chữ số hơn thì lớn hơn; bằng nhau thì so từng hàng.")
     if k == 2:
         ns = r.sample(range(10**4, 10**6), 4)
-        return xep(r, "Sắp xếp các số theo thứ tự từ bé đến lớn (bấm lần lượt):", [vn(x) for x in ns], ns,
+        return xep(r, "Sắp xếp các số sau theo thứ tự từ bé đến lớn:", [vn(x) for x in ns], ns,
                    "Thứ tự đúng: " + " < ".join(vn(x) for x in sorted(ns)) + ".")
     if k == 3:
         n = r.randint(10**4, 10**6); h = r.choice([100, 1000, 10000]); t = {100: "trăm", 1000: "nghìn", 10000: "chục nghìn"}[h]
@@ -50,7 +50,7 @@ def b2(lv, r):  # Ôn tập các phép tính với số tự nhiên
             a, b, c = r.randint(20, 90), r.randint(10, 60), r.randint(2, 9)
             return so(f"Tính giá trị biểu thức: ({a} + {b}) × {c}", (a + b) * c, f"Trong ngoặc trước: {a+b} × {c} = {(a+b)*c}.", "Làm trong ngoặc trước.")
         x, b = r.randint(100, 999), r.randint(100, 999)
-        return so(f"Tìm x: x + {b} = {vn(x+b)}", x, f"x = {vn(x+b)} − {b} = {x}", "Số hạng = Tổng − Số hạng kia.")
+        return so(f"Tìm số thích hợp thay cho ?: ? + {b} = {vn(x+b)}", x, f"x = {vn(x+b)} − {b} = {x}", "Số hạng = Tổng − Số hạng kia.")
     k = r.randint(0, 2)
     if k == 0:
         g, n, c = r.randint(12, 45) * 1000, r.randint(3, 9), r.randint(2, 5)
@@ -60,7 +60,7 @@ def b2(lv, r):  # Ôn tập các phép tính với số tự nhiên
         a = r.randint(25, 99); b = r.randint(2, 9) * 4
         return so(f"Tính bằng cách thuận tiện: {a} × 25 × 4", a * 100, f"25 × 4 = 100; {a} × 100 = {vn(a*100)}.", "Nhóm 25 với 4.")
     x, b = r.randint(20, 300), r.randint(12, 48)
-    return so(f"Tìm x: x × {b} = {vn(x*b)}", x, f"x = {vn(x*b)} : {b} = {x}", "Thừa số = Tích : Thừa số kia.")
+    return so(f"Tìm số thích hợp thay cho ?: ? × {b} = {vn(x*b)}", x, f"x = {vn(x*b)} : {b} = {x}", "Thừa số = Tích : Thừa số kia.")
 
 def b3(lv, r):  # Ôn tập phân số
     k = r.randint(0, 3)
@@ -74,7 +74,7 @@ def b3(lv, r):  # Ôn tập phân số
         a, b = sorted(r.sample(range(2, 10), 2)); c, d = r.randint(1, a - 1), r.randint(1, b - 1)
         x, y = F(c, a), F(d, b)
         if x == y: return b3(lv, r)
-        return mc(r, f"Chọn dấu thích hợp: {c}/{a} … {d}/{b}", ">" if x > y else "<", ["<", ">", "="],
+        return mc(r, f"Điền dấu >, <, = thích hợp vào chỗ chấm: {{{c}/{a}}} … {{{d}/{b}}}", ">" if x > y else "<", ["<", ">", "="],
                   f"Quy đồng: {c}/{a} = {c*b}/{a*b}; {d}/{b} = {d*a}/{a*b}. Vậy {c}/{a} {'>' if x > y else '<'} {d}/{b}.", "Quy đồng mẫu số rồi so sánh tử số.")
     if k == 2:
         fs = []
@@ -101,7 +101,7 @@ def b4(lv, r):  # Phân số thập phân
         m = r.choice([10, 100, 1000]); d = {10: [2, 5], 100: [4, 20, 25, 50], 1000: [8, 125, 200, 250]}[m]; b = r.choice(d)
         a = r.randint(1, b - 1)
         while F(a, b).denominator != b: a = r.randint(1, b - 1)
-        return ps(f"Viết phân số {a}/{b} thành phân số thập phân (mẫu số {vn(m)}).", F(a * (m // b), m),
+        return ps(f"Viết phân số {{{a}/{b}}} thành phân số thập phân có mẫu số là {vn(m)}.", F(a * (m // b), m),
                   f"Nhân cả tử và mẫu với {m//b}: {a}/{b} = {a*(m//b)}/{vn(m)}.", f"{b} × ? = {vn(m)}", toigian=False) | {"mau": m}
     if k == 1:
         good = F(r.randint(1, 99), r.choice([10, 100, 1000])); bad = F(r.randint(1, 9), r.choice([3, 7, 15, 30]))
@@ -115,15 +115,15 @@ def b5(lv, r):  # Ôn tập các phép tính với phân số
     k = r.randint(0, 3)
     if k == 0:
         b = r.randint(3, 12); a, c = r.randint(1, b), r.randint(1, b)
-        return ps(f"Tính: {a}/{b} + {c}/{b} (rút gọn nếu được)", F(a + c, b), f"Cùng mẫu: cộng tử số. {a}/{b} + {c}/{b} = {a+c}/{b} = {vn(F(a+c,b))}.", "Giữ mẫu, cộng tử.")
+        return ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} + {c}/{b}", F(a + c, b), f"Cùng mẫu: cộng tử số. {a}/{b} + {c}/{b} = {a+c}/{b} = {vn(F(a+c,b))}.", "Giữ mẫu, cộng tử.")
     if k == 1:
         b = r.randint(3, 12); a = r.randint(2, b + 3); c = r.randint(1, a - 1)
-        return ps(f"Tính: {a}/{b} − {c}/{b} (rút gọn nếu được)", F(a - c, b), f"{a}/{b} − {c}/{b} = {a-c}/{b} = {vn(F(a-c,b))}.", "Giữ mẫu, trừ tử.")
+        return ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} − {c}/{b}", F(a - c, b), f"{a}/{b} − {c}/{b} = {a-c}/{b} = {vn(F(a-c,b))}.", "Giữ mẫu, trừ tử.")
     if k == 2:
         x, y = F(r.randint(1, 5), r.randint(2, 7)), F(r.randint(1, 5), r.randint(2, 7))
-        return ps(f"Tính: {vn(x)} × {vn(y)} (rút gọn nếu được)", x * y, f"Tử nhân tử, mẫu nhân mẫu: {vn(x)} × {vn(y)} = {x.numerator*y.numerator}/{x.denominator*y.denominator} = {vn(x*y)}.", "Tử × tử, mẫu × mẫu.")
+        return ps(f"Tính rồi rút gọn kết quả (nếu được): {vn(x)} × {vn(y)}", x * y, f"Tử nhân tử, mẫu nhân mẫu: {vn(x)} × {vn(y)} = {x.numerator*y.numerator}/{x.denominator*y.denominator} = {vn(x*y)}.", "Tử × tử, mẫu × mẫu.")
     x, y = F(r.randint(1, 5), r.randint(2, 7)), F(r.randint(1, 5), r.randint(2, 7))
-    return ps(f"Tính: {vn(x)} : {vn(y)} (rút gọn nếu được)", x / y, f"Nhân với phân số đảo ngược: {vn(x)} × {y.denominator}/{y.numerator} = {vn(x/y)}.", "Chia cho phân số = nhân với phân số đảo ngược.")
+    return ps(f"Tính rồi rút gọn kết quả (nếu được): {vn(x)} : {vn(y)}", x / y, f"Nhân với phân số đảo ngược: {vn(x)} × {y.denominator}/{y.numerator} = {vn(x/y)}.", "Chia cho phân số = nhân với phân số đảo ngược.")
 
 def b6(lv, r):  # Cộng, trừ hai phân số khác mẫu
     b, d = r.sample([2, 3, 4, 5, 6, 8, 9, 10, 12], 2); a, c = r.randint(1, b - 1), r.randint(1, d - 1)
@@ -135,16 +135,16 @@ def b6(lv, r):  # Cộng, trừ hai phân số khác mẫu
         return ps(f"Một vòi nước giờ đầu chảy được {vn(da)} bể, cả hai giờ chảy được {vn(tong)} bể. Giờ thứ hai chảy được mấy phần bể?", tong - da,
                   f"{vn(tong)} − {vn(da)} = {vn(tong-da)} (bể).", "Lấy cả hai giờ trừ giờ đầu.")
     if r.random() < 0.5 or x <= y:
-        return ps(f"Tính: {a}/{b} + {c}/{d} (rút gọn nếu được)", x + y, f"Quy đồng mẫu số rồi cộng: {a}/{b} + {c}/{d} = {vn(x+y)}.", "Quy đồng mẫu số trước.")
-    return ps(f"Tính: {a}/{b} − {c}/{d} (rút gọn nếu được)", x - y, f"Quy đồng mẫu số rồi trừ: {a}/{b} − {c}/{d} = {vn(x-y)}.", "Quy đồng mẫu số trước.")
+        return ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} + {c}/{d}", x + y, f"Quy đồng mẫu số rồi cộng: {a}/{b} + {c}/{d} = {vn(x+y)}.", "Quy đồng mẫu số trước.")
+    return ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} − {c}/{d}", x - y, f"Quy đồng mẫu số rồi trừ: {a}/{b} − {c}/{d} = {vn(x-y)}.", "Quy đồng mẫu số trước.")
 
 def b7(lv, r):  # Hỗn số — theo SGK Toán 5 KNTT bài 7 (trang 23–25): đọc, viết hỗn số; phần nguyên, phần phân số;
     # viết hỗn số thành tổng; chuyển hỗn số thành phân số thập phân. Không có so sánh hỗn số.
     k = r.randint(*{"de": (0, 2), "vua": (1, 3), "kho": (2, 3)}[lv])
     if k == 0:
         q, d = r.randint(1, 9), r.randint(2, 9); n = r.randint(1, d - 1)
-        return nhieu(f"Hỗn số {{{q}|{n}/{d}}} có phần nguyên là bao nhiêu? Phần phân số có tử số và mẫu số là bao nhiêu?",
-                     ["phần nguyên", "tử số", "mẫu số"], [q, n, d],
+        return nhieu(f"Viết phần nguyên và phần phân số của hỗn số {{{q}|{n}/{d}}}.",
+                     ["phần nguyên", "tử số của phần phân số", "mẫu số của phần phân số"], [q, n, d],
                      f"Phần nguyên là {q}, phần phân số là {n}/{d}.",
                      "Hỗn số gồm phần nguyên (số đứng trước) và phần phân số bé hơn 1 (đứng sau).")
     if k == 1:
@@ -160,7 +160,7 @@ def b7(lv, r):  # Hỗn số — theo SGK Toán 5 KNTT bài 7 (trang 23–25): �
                f"Con lấy phần nguyên nhân với mẫu số {d} rồi cộng với tử số để được tử số mới; mẫu số vẫn là {d}.", toigian=False)
         c["a"] = [t, d]; c["mau"] = d
         return c
-    return nhieu(f"Viết phân số thập phân {t}/{d} thành hỗn số: phần nguyên là bao nhiêu, tử số của phần phân số là bao nhiêu (mẫu số {d})?",
+    return nhieu(f"Viết phân số thập phân {t}/{d} thành hỗn số có phần phân số với mẫu số là {d}.",
                  ["phần nguyên", "tử số"], [q, n], f"{t} : {d} = {q} dư {n}. Vậy {t}/{d} = {q} {n}/{d}.", "Chia tử số cho mẫu số.")
 
 # Chỉ dùng đơn vị có trong Chương trình GDPT 2018 (TT 32/2018) đến lớp 5: không có hm, dam, hg, dag.
@@ -198,8 +198,9 @@ def b10(lv, r):  # Khái niệm số thập phân
         return so(f"Viết phân số thập phân {a}/{vn(m)} thành số thập phân.", D(a) / m, f"{a}/{vn(m)} = {vn(D(a)/m)}.", f"Mẫu số {vn(m)} có {len(str(m))-1} chữ số 0: phần thập phân có {len(str(m))-1} chữ số.")
     if k == 1:
         x = rd(r, 1, 100, 3); s = vn(x); ip, fp = s.split(","); i = r.randrange(len(fp))
-        while fp[i] == "0": i = r.randrange(len(fp))
-        return mc(r, f"Trong số {s}, chữ số {fp[i]} thuộc hàng nào?", HANG_TP[i], HANG_TP + ["đơn vị"],
+        while fp[i] == "0" or (ip + fp).count(fp[i]) > 1:
+            x = rd(r, 1, 100, 3); s = vn(x); ip, fp = s.split(","); i = r.randrange(len(fp))
+        return mc(r, f"Chữ số {fp[i]} trong số {s} thuộc hàng nào?", HANG_TP[i], HANG_TP + ["đơn vị"],
                   f"Sau dấu phẩy lần lượt là hàng phần mười, phần trăm, phần nghìn: chữ số {fp[i]} ở hàng {HANG_TP[i]}.")
     if k == 2:
         p = r.randint(1, 3); x = rd(r, 1, 1000, p)
@@ -212,9 +213,9 @@ def b11(lv, r):  # So sánh các số thập phân
     k = r.randint(0, 2)
     if k == 0:
         a = rd(r, 1, 50, r.randint(1, 2)); b = a + r.choice([D("0.1"), D("0.01"), D("-0.01"), D("-0.1"), D("1"), D("-1")])
-        if lv == "de" and r.random() < 0.4: b = D(str(a)) ; s = vn(a) + "0"; return mc(r, f"Chọn dấu thích hợp: {vn(a)} … {s}", "=", ["<", ">", "="], f"Viết thêm chữ số 0 vào bên phải phần thập phân thì giá trị không đổi: {vn(a)} = {s}.")
+        if lv == "de" and r.random() < 0.4: b = D(str(a)) ; s = vn(a) + "0"; return mc(r, f"Điền dấu >, <, = thích hợp vào chỗ chấm: {vn(a)} … {s}", "=", ["<", ">", "="], f"Viết thêm chữ số 0 vào bên phải phần thập phân thì giá trị không đổi: {vn(a)} = {s}.")
         if b <= 0: b = a + D("0.1")
-        return mc(r, f"Chọn dấu thích hợp: {vn(a)} … {vn(b)}", ">" if a > b else "<", ["<", ">", "="],
+        return mc(r, f"Điền dấu >, <, = thích hợp vào chỗ chấm: {vn(a)} … {vn(b)}", ">" if a > b else "<", ["<", ">", "="],
                   "So phần nguyên trước; phần nguyên bằng nhau thì so từng hàng phần mười, phần trăm, …", "So phần nguyên trước.")
     if k == 1:
         base = r.randint(1, 9); xs = set()

@@ -43,7 +43,7 @@ def b49(lv, r):  # Hình khai triển
     if k == 6:
         a = r.randint(2, 9); return so(f"Hình khai triển của hình lập phương cạnh {a} cm gồm 6 hình vuông. Tổng diện tích các hình vuông đó là bao nhiêu xăng-ti-mét vuông?", a * a * 6, f"{a} × {a} × 6 = {a*a*6} (cm²).", "Mỗi hình vuông có diện tích cạnh × cạnh.", "cm²")
     if k == 7:
-        d, h = r.randint(2, 10), r.randint(3, 15); return so(f"Trải mặt xung quanh của hình trụ (đường kính đáy {d} cm, cao {h} cm) ra được hình chữ nhật. Chiều dài hình chữ nhật (bằng chu vi đáy) là bao nhiêu xăng-ti-mét?", d * PI, f"Chu vi đáy: {d} × 3,14 = {vn(d*PI)} (cm).", "Chiều dài bằng chu vi hình tròn đáy.", "cm")
+        d, h = r.randint(2, 10), r.randint(3, 15); return so(f"Một hình trụ có đường kính đáy {d} cm, chiều cao {h} cm. Khi trải mặt xung quanh của hình trụ ra, ta được một hình chữ nhật. Hỏi chiều dài của hình chữ nhật đó là bao nhiêu xăng-ti-mét?", d * PI, f"Chu vi đáy: {d} × 3,14 = {vn(d*PI)} (cm).", "Chiều dài bằng chu vi hình tròn đáy.", "cm")
     if k == 0: return so("Hình khai triển của hình lập phương gồm bao nhiêu hình vuông?", 6, "Hình lập phương có 6 mặt là hình vuông bằng nhau.", "Đếm số mặt.")
     if k == 1: return mc(r, "Hình khai triển của hình trụ gồm:", "2 hình tròn và 1 hình chữ nhật", ["6 hình vuông", "2 hình tròn và 2 hình chữ nhật", "1 hình tròn và 1 hình tam giác"],
                          "Hai đáy là hình tròn, mặt xung quanh trải ra là hình chữ nhật.")
@@ -104,7 +104,7 @@ def b56(lv, r):  # Các đơn vị đo thời gian
         return so(f"{vn(x)} giờ = ? phút", x * 60, f"1 giờ = 60 phút nên {vn(x)} giờ = {vn(x)} × 60 = {vn(x*60)} phút.", "Nhân với 60", "phút")
     if k == 1:
         y = r.randint(1001, 2100)
-        return so(f"Năm {y} thuộc thế kỉ thứ mấy? (ghi số)", (y - 1) // 100 + 1, f"Thế kỉ thứ {(y-1)//100+1} gồm các năm từ {((y-1)//100)*100+1} đến {((y-1)//100+1)*100}.", "Thế kỉ XXI: 2001–2100.")
+        return so(f"Năm {y} thuộc thế kỉ thứ mấy? (Viết số thứ tự của thế kỉ bằng chữ số.)", (y - 1) // 100 + 1, f"Thế kỉ thứ {(y-1)//100+1} gồm các năm từ {((y-1)//100)*100+1} đến {((y-1)//100+1)*100}.", "Thế kỉ XXI: 2001–2100.")
     if k == 2:
         n = r.randint(2, 6); return so(f"{n} ngày = ? giờ", n * 24, f"1 ngày = 24 giờ nên {n} ngày = {n*24} giờ.", "1 ngày = 24 giờ", "giờ")
     m = r.randint(61, 200)
@@ -148,7 +148,7 @@ def b60(lv, r):  # Quãng đường, thời gian
     v, t = r.randint(5, 60), r.choice([D(2), D(3), D("1.5"), D("2.5"), D("0.5")])
     k = r.randint(0, 1)
     if lv == "de":
-        return so(f"Xe máy đi với vận tốc {v} km/giờ trong {vn(t)} giờ. Quãng đường đi được là bao nhiêu ki-lô-mét?", v * t, f"s = v × t = {v} × {vn(t)} = {vn(v*t)} (km).", "s = v × t", "km")
+        return so(f"Một người đi với vận tốc {v} km/giờ trong {vn(t)} giờ. Hỏi người đó đi được quãng đường dài bao nhiêu ki-lô-mét?", v * t, f"s = v × t = {v} × {vn(t)} = {vn(v*t)} (km).", "s = v × t", "km")
     if lv == "vua" or k == 0:
         return so(f"Quãng đường dài {vn(v*t)} km, xe đi với vận tốc {v} km/giờ. Xe đi hết bao nhiêu giờ?", t, f"t = s : v = {vn(v*t)} : {v} = {vn(t)} (giờ).", "t = s : v", "giờ")
     h0, m0 = r.randint(6, 9), r.choice([0, 15, 30]); tm = int(t * 60); end = h0 * 60 + m0 + tm
@@ -169,26 +169,26 @@ def b63(lv, r):  # Thu thập, phân loại, sắp xếp
     data = [r.choice([7, 8, 9, 10]) for _ in range(r.randint(10, 16))]; x = r.choice([7, 8, 9, 10])
     k = r.randint(0, 1) if lv != "kho" else 2
     s = ", ".join(map(str, data))
-    if k == 0: return so(f"Điểm kiểm tra của nhóm: {s}. Có bao nhiêu bạn được điểm {x}?", data.count(x), f"Đếm số lần xuất hiện của {x}: {data.count(x)} bạn.", "Đếm cẩn thận, gạch từng số đã đếm.")
-    if k == 1: return so(f"Điểm kiểm tra của nhóm: {s}. Nhóm có bao nhiêu bạn?", len(data), f"Có {len(data)} số nên có {len(data)} bạn.")
+    if k == 0: return so(f"Điểm kiểm tra môn Toán của các bạn trong một nhóm là: {s}. Có bao nhiêu bạn được điểm {x}?", data.count(x), f"Đếm số lần xuất hiện của {x}: {data.count(x)} bạn.", "Đếm cẩn thận, gạch từng số đã đếm.")
+    if k == 1: return so(f"Điểm kiểm tra môn Toán của các bạn trong một nhóm là: {s}. Nhóm đó có bao nhiêu bạn?", len(data), f"Có {len(data)} số nên có {len(data)} bạn.")
     tb = D(sum(data)) / len(data)
     if tb != tb.quantize(D("0.01")): return b63(lv, r)
-    return so(f"Điểm kiểm tra của nhóm: {s}. Điểm trung bình của nhóm là bao nhiêu?", tb, f"Tổng điểm {sum(data)} : {len(data)} bạn = {vn(tb)}.", "Cộng tất cả rồi chia cho số bạn.")
+    return so(f"Điểm kiểm tra môn Toán của các bạn trong một nhóm là: {s}. Tính điểm trung bình của nhóm.", tb, f"Tổng điểm {sum(data)} : {len(data)} bạn = {vn(tb)}.", "Cộng tất cả rồi chia cho số bạn.")
 
 def b64(lv, r):  # Biểu đồ hình quạt tròn
     n = r.choice([20, 40, 50, 80, 200]); p = r.choice([10, 20, 25, 30, 40, 45, 50, 15])
-    if lv == "de": return so(f"Biểu đồ quạt cho biết {p}% học sinh thích bóng đá. Phần còn lại chiếm bao nhiêu phần trăm?", 100 - p, f"Cả hình tròn là 100%: 100% − {p}% = {100-p}%.", "Cả biểu đồ là 100%.", "%")
+    if lv == "de": return so(f"Biểu đồ hình quạt tròn cho biết {p}% số học sinh thích bóng đá. Hỏi số học sinh còn lại chiếm bao nhiêu phần trăm?", 100 - p, f"Cả hình tròn là 100%: 100% − {p}% = {100-p}%.", "Cả biểu đồ là 100%.", "%")
     if D(n) * p / 100 != int(D(n) * p / 100): return b64(lv, r)
-    if lv == "vua": return so(f"Khối lớp có {n} học sinh. Biểu đồ quạt cho biết {p}% thích đọc truyện. Có bao nhiêu học sinh thích đọc truyện?", D(n) * p / 100, f"{n} × {p} : 100 = {vn(D(n)*p/100)} (học sinh).", "Tìm p% của tổng số.", "học sinh")
+    if lv == "vua": return so(f"Khối lớp 5 có {n} học sinh. Biểu đồ hình quạt tròn cho biết {p}% số học sinh thích đọc truyện. Hỏi có bao nhiêu học sinh thích đọc truyện?", D(n) * p / 100, f"{n} × {p} : 100 = {vn(D(n)*p/100)} (học sinh).", "Tìm p% của tổng số.", "học sinh")
     q = r.choice([x for x in [10, 15, 20, 25, 30] if x + p < 100])
-    return so(f"Khối lớp có {n} học sinh; {p}% thích bóng đá, {q}% thích cầu lông, còn lại thích bơi. Có bao nhiêu học sinh thích bơi?", D(n) * (100 - p - q) / 100,
+    return so(f"Khối lớp 5 có {n} học sinh. Biểu đồ hình quạt tròn cho biết: {p}% số học sinh thích bóng đá, {q}% số học sinh thích cầu lông, số học sinh còn lại thích bơi. Hỏi có bao nhiêu học sinh thích bơi?", D(n) * (100 - p - q) / 100,
               f"Thích bơi: 100% − {p}% − {q}% = {100-p-q}%. Số học sinh: {n} × {100-p-q} : 100 = {vn(D(n)*(100-p-q)/100)}.", "Tìm phần trăm còn lại trước.", "học sinh")
 
 def b65(lv, r):  # Tỉ số số lần lặp lại một sự kiện
     n = r.choice([10, 20, 25, 40, 50]); x = r.randint(1, n - 1)
-    if lv == "de": return ps(f"Tung đồng xu {n} lần, có {x} lần mặt sấp. Tỉ số của số lần mặt sấp và tổng số lần tung là (phân số tối giản):", F(x, n), f"{x} : {n} = {vn(F(x,n))}.", "Số lần xảy ra : tổng số lần.")
+    if lv == "de": return ps(f"Tung đồng xu {n} lần, có {x} lần xuất hiện mặt sấp. Viết tỉ số của số lần xuất hiện mặt sấp và tổng số lần tung đồng xu dưới dạng phân số tối giản.", F(x, n), f"{x} : {n} = {vn(F(x,n))}.", "Số lần xảy ra : tổng số lần.")
     if lv == "vua":
         p = D(x) * 100 / n
         if p != int(p): return b65(lv, r)
-        return so(f"Gieo xúc xắc {n} lần, có {x} lần ra mặt 6 chấm. Số lần ra mặt 6 chấm chiếm bao nhiêu phần trăm?", p, f"{x} : {n} = {vn(D(x)/n)} = {vn(p)}%.", "Tỉ số rồi đổi ra %.", "%")
-    return mc(r, f"Tung đồng xu {n} lần được {x} lần mặt ngửa. Số lần mặt sấp là:", str(n - x), [str(x), str(n), str(n - x + 1)], f"{n} − {x} = {n-x} lần mặt sấp.")
+        return so(f"Gieo một con xúc xắc {n} lần, có {x} lần xuất hiện mặt 6 chấm. Hỏi số lần xuất hiện mặt 6 chấm chiếm bao nhiêu phần trăm tổng số lần gieo?", p, f"{x} : {n} = {vn(D(x)/n)} = {vn(p)}%.", "Tỉ số rồi đổi ra %.", "%")
+    return mc(r, f"Tung đồng xu {n} lần, có {x} lần xuất hiện mặt ngửa. Hỏi có bao nhiêu lần xuất hiện mặt sấp?", str(n - x), [str(x), str(n), str(n - x + 1)], f"{n} − {x} = {n-x} lần mặt sấp.")
