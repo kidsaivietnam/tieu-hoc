@@ -73,14 +73,14 @@ def b3(lv, r):  # Ôn tập phân số
     if k == 1:
         a, b = sorted(r.sample(range(2, 10), 2)); c, d = r.randint(1, a - 1), r.randint(1, b - 1)
         x, y = F(c, a), F(d, b)
-        if x == y: return b3(lv, r)
+        if x == y or x.denominator != a or y.denominator != b: return b3(lv, r)
         return mc(r, f"Điền dấu >, <, = thích hợp vào chỗ chấm: {{{c}/{a}}} … {{{d}/{b}}}", ">" if x > y else "<", ["<", ">", "="],
                   f"Quy đồng: {c}/{a} = {c*b}/{a*b}; {d}/{b} = {d*a}/{a*b}. Vậy {c}/{a} {'>' if x > y else '<'} {d}/{b}.", "Quy đồng mẫu số rồi so sánh tử số.")
     if k == 2:
         fs = []
         while len(fs) < 4:
             f = F(r.randint(1, 9), r.randint(2, 10))
-            if f not in fs and f < 2: fs.append(f)
+            if f not in fs and f < 2 and f.denominator > 1: fs.append(f)
         return xep(r, "Sắp xếp các phân số từ bé đến lớn:", [vn(f) for f in fs], fs,
                    "Thứ tự đúng: " + " < ".join(vn(f) for f in sorted(fs)) + ".", "Quy đồng mẫu số hoặc so với 1.")
     a, b = r.randint(1, 6), r.randint(2, 9); m = r.randint(2, 5)
@@ -121,10 +121,12 @@ def _pstg(r, tu_max, mau_min=2, mau_max=7):
 def b5(lv, r):  # Ôn tập các phép tính với phân số
     k = r.randint(0, 3)
     if k == 0:
-        b = r.randint(3, 12); a, c = r.randint(1, b), r.randint(1, b)
+        b = r.randint(3, 12); a, c = r.randint(1, b - 1), r.randint(1, b - 1)
+        if F(a, b).denominator != b or F(c, b).denominator != b: return b5(lv, r)
         return ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} + {c}/{b}", F(a + c, b), f"Hai phân số cùng mẫu số nên cộng hai tử số, giữ nguyên mẫu số: {a}/{b} + {c}/{b} = {a+c}/{b}" + (f" = {vn(F(a+c,b))}." if F(a+c,b).denominator != b else "."), "Giữ mẫu, cộng tử.")
     if k == 1:
         b = r.randint(3, 12); a = r.randint(2, b + 3); c = r.randint(1, a - 1)
+        if a == b or F(a, b).denominator != b or F(c, b).denominator != b: return b5(lv, r)
         return ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} − {c}/{b}", F(a - c, b), f"Hai phân số cùng mẫu số nên trừ hai tử số, giữ nguyên mẫu số: {a}/{b} − {c}/{b} = {a-c}/{b}" + (f" = {vn(F(a-c,b))}." if F(a-c,b).denominator != b else "."), "Giữ mẫu, trừ tử.")
     if k == 2:
         (a, b), (c, d) = _pstg(r, lambda m: m - 1), _pstg(r, lambda m: m + 2)

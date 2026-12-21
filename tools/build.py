@@ -283,6 +283,8 @@ def loi_giai(e):
 
 def tidy(q):
     q["q"] = van_de(q["q"])
+    # đề không yêu cầu rút gọn thì không bắt tối giản (lời giải vẫn ghi phân số tối giản)
+    if q["t"] == "ps" and q.get("tg") and not re.search(r"rút gọn|tối giản", q["q"]): q["tg"] = False
     if q.get("e"): q["e"] = loi_giai(q["e"])
     for k in ("q", "e", "g"):
         if q.get(k): q[k] = group(q[k])
