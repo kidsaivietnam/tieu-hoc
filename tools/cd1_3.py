@@ -111,19 +111,28 @@ def b4(lv, r):  # Phân số thập phân
     b = r.choice([4, 5, 20, 25, 50]); a = r.randint(1, b - 1)
     return ds(f"Phân số {a}/{b} viết được thành phân số thập phân.", True, f"{b} nhân với một số được 10, 100 hoặc 1 000 nên viết được.")
 
+def _pstg(r, tu_max, mau_min=2, mau_max=7):
+    """Phân số tối giản, tử khác mẫu (như phân số trong đề SGK)."""
+    from math import gcd
+    while True:
+        b = r.randint(mau_min, mau_max); a = r.randint(1, tu_max(b))
+        if a != b and gcd(a, b) == 1: return a, b
+
 def b5(lv, r):  # Ôn tập các phép tính với phân số
     k = r.randint(0, 3)
     if k == 0:
         b = r.randint(3, 12); a, c = r.randint(1, b), r.randint(1, b)
-        return ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} + {c}/{b}", F(a + c, b), f"Cùng mẫu: cộng tử số. {a}/{b} + {c}/{b} = {a+c}/{b} = {vn(F(a+c,b))}.", "Giữ mẫu, cộng tử.")
+        return ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} + {c}/{b}", F(a + c, b), f"Hai phân số cùng mẫu số nên cộng hai tử số, giữ nguyên mẫu số: {a}/{b} + {c}/{b} = {a+c}/{b}" + (f" = {vn(F(a+c,b))}." if F(a+c,b).denominator != b else "."), "Giữ mẫu, cộng tử.")
     if k == 1:
         b = r.randint(3, 12); a = r.randint(2, b + 3); c = r.randint(1, a - 1)
-        return ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} − {c}/{b}", F(a - c, b), f"{a}/{b} − {c}/{b} = {a-c}/{b} = {vn(F(a-c,b))}.", "Giữ mẫu, trừ tử.")
+        return ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} − {c}/{b}", F(a - c, b), f"Hai phân số cùng mẫu số nên trừ hai tử số, giữ nguyên mẫu số: {a}/{b} − {c}/{b} = {a-c}/{b}" + (f" = {vn(F(a-c,b))}." if F(a-c,b).denominator != b else "."), "Giữ mẫu, trừ tử.")
     if k == 2:
-        x, y = F(r.randint(1, 5), r.randint(2, 7)), F(r.randint(1, 5), r.randint(2, 7))
-        return ps(f"Tính rồi rút gọn kết quả (nếu được): {vn(x)} × {vn(y)}", x * y, f"Tử nhân tử, mẫu nhân mẫu: {vn(x)} × {vn(y)} = {x.numerator*y.numerator}/{x.denominator*y.denominator} = {vn(x*y)}.", "Tử × tử, mẫu × mẫu.")
-    x, y = F(r.randint(1, 5), r.randint(2, 7)), F(r.randint(1, 5), r.randint(2, 7))
-    return ps(f"Tính rồi rút gọn kết quả (nếu được): {vn(x)} : {vn(y)}", x / y, f"Nhân với phân số đảo ngược: {vn(x)} × {y.denominator}/{y.numerator} = {vn(x/y)}.", "Chia cho phân số = nhân với phân số đảo ngược.")
+        (a, b), (c, d) = _pstg(r, lambda m: m - 1), _pstg(r, lambda m: m + 2)
+        x, y = F(a, b), F(c, d)
+        return ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} × {c}/{d}", x * y, f"Tử số nhân tử số, mẫu số nhân mẫu số: {a}/{b} × {c}/{d} = {a*c}/{b*d}" + (f" = {vn(x*y)}." if F(a*c, b*d).denominator != b*d else "."), "Tử × tử, mẫu × mẫu.")
+    (a, b), (c, d) = _pstg(r, lambda m: m + 2), _pstg(r, lambda m: m - 1)
+    x, y = F(a, b), F(c, d)
+    return ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} : {c}/{d}", x / y, f"Nhân với phân số đảo ngược: {a}/{b} : {c}/{d} = {a}/{b} × {d}/{c} = {a*d}/{b*c}" + (f" = {vn(x/y)}." if F(a*d, b*c).denominator != b*c else "."), "Chia cho phân số = nhân với phân số đảo ngược.")
 
 def b6(lv, r):  # Cộng, trừ hai phân số khác mẫu
     b, d = r.sample([2, 3, 4, 5, 6, 8, 9, 10, 12], 2); a, c = r.randint(1, b - 1), r.randint(1, d - 1)
@@ -164,7 +173,7 @@ def b7(lv, r):  # Hỗn số — theo SGK Toán 5 KNTT bài 7 (trang 23–25): �
                  ["phần nguyên", "tử số"], [q, n], f"{t} : {d} = {q} dư {n}. Vậy {t}/{d} = {q} {n}/{d}.", "Chia tử số cho mẫu số.")
 
 # Chỉ dùng đơn vị có trong Chương trình GDPT 2018 (TT 32/2018) đến lớp 5: không có hm, dam, hg, dag.
-DO_DAI = [("km", 1000), ("m", 1), ("dm", D("0.1")), ("cm", D("0.01")), ("mm", D("0.001"))]
+DO_DAI = [("km", 1000), ("m", 1), ("dm", D("0.1")), ("cm", D("0.01")), ("mm", D("0.001"))]  # km chỉ đổi ra m
 KL = [("tấn", 1000), ("tạ", 100), ("yến", 10), ("kg", 1), ("g", D("0.001"))]
 
 def b8(lv, r):  # Ôn tập hình học và đo lường
@@ -172,6 +181,7 @@ def b8(lv, r):  # Ôn tập hình học và đo lường
     if k == 0:
         bang = r.choice([DO_DAI, KL]); i, j = sorted(r.sample(range(len(bang)), 2))
         if j - i > 2: j = i + r.randint(1, 2)
+        if bang[i][0] == "km": j = i + 1
         n = r.randint(2, 90); k_ = D(bang[i][1]) / D(bang[j][1]); v = D(n) * k_
         return so(f"{n} {bang[i][0]} = ? {bang[j][0]}", v, f"1 {bang[i][0]} = {vn(k_)} {bang[j][0]} nên {n} {bang[i][0]} = {vn(v)} {bang[j][0]}.",
                   f"Vì 1 {bang[i][0]} = {vn(k_)} {bang[j][0]}, nên khi đổi {bang[i][0]} ra {bang[j][0]} con nhân với {vn(k_)}.", bang[j][0])
@@ -237,7 +247,7 @@ def b12(lv, r):  # Viết số đo đại lượng dưới dạng số thập ph
         return so(f"{kg} kg {g} g = ? kg", D(kg) + D(g) / 1000, f"{g} g = {vn(D(g)/1000)} kg. Vậy {kg} kg {g} g = {vn(D(kg)+D(g)/1000)} kg.", "1 g = 0,001 kg", "kg")
     if lv == "kho":
         t, kg = r.randint(1, 9), r.randint(1, 999)
-        return so(f"{t} tấn {kg} kg = ? tấn", D(t) + D(kg) / 1000, f"{kg} kg = {vn(D(kg)/1000)} tấn. Vậy = {vn(D(t)+D(kg)/1000)} tấn.", "1 tấn = 1 000 kg", "tấn")
+        return so(f"{t} tấn {kg} kg = ? tấn", D(t) + D(kg) / 1000, f"{kg} kg = {vn(D(kg)/1000)} tấn. Vậy {t} tấn {kg} kg = {vn(D(t)+D(kg)/1000)} tấn.", "1 tấn = 1 000 kg", "tấn")
     m = r.randint(1, 999)
     return so(f"{m} m = ? km", D(m) / 1000, f"1 000 m = 1 km nên {m} m = {vn(D(m)/1000)} km.", "Chia cho 1 000", "km")
 

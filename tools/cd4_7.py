@@ -18,10 +18,11 @@ def b19(lv, r):  # Phép cộng
         a = rd(r, 1, 9, 1)
         return ds(f"{vn(a)} + 0 = {vn(a)}", True, "Số nào cộng với 0 cũng bằng chính số đó.")
     a, b = rd(r, 10, 60, 2), rd(r, 5, 40, 1)
-    t = r.choice([("Chu vi hình chữ nhật dài {a} m, rộng {b} m là bao nhiêu mét?", (a + b) * 2, "m", "(dài + rộng) × 2"),
-                  ("Bao thứ nhất nặng {a} kg, bao thứ hai nặng hơn bao thứ nhất {b} kg. Cả hai bao nặng bao nhiêu ki-lô-gam?", a + a + b, "kg", "Tìm bao thứ hai trước.")])
-    q, ans, dv, g = t
-    return so(q.format(a=vn(a), b=vn(b)), ans, f"Kết quả: {vn(ans)} {dv}.", g, dv)
+    if r.random() < 0.5:
+        return so(f"Chu vi hình chữ nhật dài {vn(a)} m, rộng {vn(b)} m là bao nhiêu mét?", (a + b) * 2,
+                  f"Chu vi hình chữ nhật: ({vn(a)} + {vn(b)}) × 2 = {vn((a+b)*2)} (m).", "(dài + rộng) × 2", "m")
+    return so(f"Bao thứ nhất nặng {vn(a)} kg, bao thứ hai nặng hơn bao thứ nhất {vn(b)} kg. Cả hai bao nặng bao nhiêu ki-lô-gam?", a + a + b,
+              f"Bao thứ hai nặng: {vn(a)} + {vn(b)} = {vn(a+b)} (kg). Cả hai bao nặng: {vn(a)} + {vn(a+b)} = {vn(a+a+b)} (kg).", "Tìm bao thứ hai trước.", "kg")
 
 def b20(lv, r):  # Phép trừ
     if lv == "de":

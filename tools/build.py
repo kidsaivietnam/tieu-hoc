@@ -266,8 +266,24 @@ def van_de(t):
     # phân số trong đề hiện xếp chồng như SGK
     return t
 
+# Lời giải viết bằng chữ như SGK, không dùng kí hiệu bé chưa quen (v, s, t, S, C, d, r, h, V, Sxq, x).
+KI_HIEU = [("v = s : t = ", "Vận tốc = quãng đường : thời gian = "), ("s = v × t = ", "Quãng đường = vận tốc × thời gian = "),
+           ("t = s : v = ", "Thời gian = quãng đường : vận tốc = "), ("C = d × 3,14 = ", "Chu vi = đường kính × 3,14 = "),
+           ("C = r × 2 × 3,14 = ", "Chu vi = bán kính × 2 × 3,14 = "), ("S = r × r × 3,14 = ", "Diện tích = bán kính × bán kính × 3,14 = "),
+           ("d = C : 3,14 = ", "Đường kính = chu vi : 3,14 = "), ("r = d : 2 = ", "bán kính = đường kính : 2 = "),
+           ("h = S × 2 : (a + b) = ", "Chiều cao = diện tích × 2 : (đáy lớn + đáy bé) = "), ("Sxq = ", "Diện tích xung quanh: "),
+           ("Stp = ", "Diện tích toàn phần: "), ("V = ", "Thể tích: "), ("S = ", "Diện tích: "), ("x = ", "Số cần tìm: "),
+           (". v = ", ". Vận tốc: "), (". s = ", ". Quãng đường: "), ("giờ. v = ", "giờ. Vận tốc: "), ("giờ. s = ", "giờ. Quãng đường: ")]
+def loi_giai(e):
+    for a, b in KI_HIEU:
+        e = e.replace(a, b)
+    e = re.sub(r"(^|[.;] )s = ", r"\1Quãng đường: ", e); e = re.sub(r"(^|[.;] )v = ", r"\1Vận tốc: ", e)
+    e = re.sub(r"= (\d+/\d+) = \1(?![\d/])", r"= \1", e)   # bỏ "= 4/11 = 4/11"
+    return e
+
 def tidy(q):
     q["q"] = van_de(q["q"])
+    if q.get("e"): q["e"] = loi_giai(q["e"])
     for k in ("q", "e", "g"):
         if q.get(k): q[k] = group(q[k])
     # phân số trong đề hiện xếp chồng như SGK (sau khi đã nhóm nghìn: 2 199/1 000)

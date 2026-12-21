@@ -115,25 +115,26 @@ def b57(lv, r):  # Cộng, trừ số đo thời gian
     if lv == "de" or r.random() < 0.5:
         t = (h1 + h2) * 60 + m1 + m2
         return nhieu(f"Tính: {h1} giờ {m1} phút + {h2} giờ {m2} phút", ["giờ", "phút"], [t // 60, t % 60],
-                     f"Cộng phút: {m1+m2} phút" + (f" = 1 giờ {m1+m2-60} phút" if m1 + m2 >= 60 else "") + f". Kết quả: {t//60} giờ {t%60} phút.", "Phút ≥ 60 thì đổi 60 phút = 1 giờ.")
+                     f"Cộng giờ: {h1} + {h2} = {h1+h2} (giờ). Cộng phút: {m1} + {m2} = {m1+m2} (phút)" + (f"; {m1+m2} phút = 1 giờ {m1+m2-60} phút" if m1 + m2 >= 60 else "") + f". Vậy {h1} giờ {m1} phút + {h2} giờ {m2} phút = {t//60} giờ {t%60} phút.", "Phút ≥ 60 thì đổi 60 phút = 1 giờ.")
     a, b = h1 * 60 + m1 + 240, h2 * 60 + m2
     t = a - b
     if lv == "kho":
         return nhieu(f"Xe khởi hành lúc {b//60} giờ {b%60} phút và đến nơi lúc {a//60} giờ {a%60} phút. Xe đi hết bao lâu?", ["giờ", "phút"], [t // 60, t % 60],
                      f"{a//60} giờ {a%60} phút − {b//60} giờ {b%60} phút = {t//60} giờ {t%60} phút.", "Lấy giờ đến trừ giờ đi; thiếu phút thì đổi 1 giờ = 60 phút.")
     return nhieu(f"Tính: {a//60} giờ {a%60} phút − {b//60} giờ {b%60} phút", ["giờ", "phút"], [t // 60, t % 60],
-                 f"Kết quả: {t//60} giờ {t%60} phút.", "Phút không đủ trừ thì đổi 1 giờ = 60 phút.")
+                 (f"Vì {a%60} phút không trừ được {b%60} phút nên đổi 1 giờ = 60 phút: {a//60} giờ {a%60} phút = {a//60-1} giờ {a%60+60} phút. " if a % 60 < b % 60 else "")
+                 + f"{a//60} giờ {a%60} phút − {b//60} giờ {b%60} phút = {t//60} giờ {t%60} phút.", "Phút không đủ trừ thì đổi 1 giờ = 60 phút.")
 
 def b58(lv, r):  # Nhân, chia số đo thời gian với một số
     h, m, n = r.randint(1, 4), r.randint(5, 50), r.randint(2, 5)
     if lv == "de" or r.random() < 0.5:
         t = (h * 60 + m) * n
-        return nhieu(f"Tính: {h} giờ {m} phút × {n}", ["giờ", "phút"], [t // 60, t % 60], f"{h*n} giờ {m*n} phút = {t//60} giờ {t%60} phút.", "Nhân từng phần, phút ≥ 60 thì đổi.")
+        return nhieu(f"Tính: {h} giờ {m} phút × {n}", ["giờ", "phút"], [t // 60, t % 60], f"{h} giờ × {n} = {h*n} giờ; {m} phút × {n} = {m*n} phút. {h*n} giờ {m*n} phút = {t//60} giờ {t%60} phút.", "Nhân từng phần, phút ≥ 60 thì đổi.")
     t = h * 60 + m
     if lv == "kho":
         return nhieu(f"Một người làm {n} sản phẩm hết {t*n//60} giờ {t*n%60} phút. Trung bình làm một sản phẩm hết bao lâu?", ["giờ", "phút"], [t // 60, t % 60],
                      f"{t*n//60} giờ {t*n%60} phút : {n} = {t//60} giờ {t%60} phút.", "Chia đều cho số sản phẩm; dư giờ thì đổi ra phút.")
-    return nhieu(f"Tính: {t*n//60} giờ {t*n%60} phút : {n}", ["giờ", "phút"], [t // 60, t % 60], f"Kết quả: {t//60} giờ {t%60} phút.", "Giờ chia còn dư thì đổi ra phút rồi chia tiếp.")
+    return nhieu(f"Tính: {t*n//60} giờ {t*n%60} phút : {n}", ["giờ", "phút"], [t // 60, t % 60], f"{t*n//60} giờ {t*n%60} phút = {t*n} phút; {t*n} : {n} = {t} (phút) = {t//60} giờ {t%60} phút.", "Giờ chia còn dư thì đổi ra phút rồi chia tiếp.")
 
 def b59(lv, r):  # Vận tốc
     v, t = r.randint(4, 60), r.choice([D(2), D(3), D(4), D("1.5"), D("2.5")])
@@ -169,11 +170,11 @@ def b63(lv, r):  # Thu thập, phân loại, sắp xếp
     data = [r.choice([7, 8, 9, 10]) for _ in range(r.randint(10, 16))]; x = r.choice([7, 8, 9, 10])
     k = r.randint(0, 1) if lv != "kho" else 2
     s = ", ".join(map(str, data))
-    if k == 0: return so(f"Điểm kiểm tra môn Toán của các bạn trong một nhóm là: {s}. Có bao nhiêu bạn được điểm {x}?", data.count(x), f"Đếm số lần xuất hiện của {x}: {data.count(x)} bạn.", "Đếm cẩn thận, gạch từng số đã đếm.")
-    if k == 1: return so(f"Điểm kiểm tra môn Toán của các bạn trong một nhóm là: {s}. Nhóm đó có bao nhiêu bạn?", len(data), f"Có {len(data)} số nên có {len(data)} bạn.")
+    if k == 0: return so(f"Điểm kiểm tra môn Toán của các bạn trong một nhóm là: {s}. Có bao nhiêu bạn được điểm {x}?", data.count(x), f"Điểm {x} xuất hiện {data.count(x)} lần trong dãy nên có {data.count(x)} bạn được điểm {x}.", "Đếm cẩn thận, gạch từng số đã đếm.")
+    if k == 1: return so(f"Điểm kiểm tra môn Toán của các bạn trong một nhóm là: {s}. Nhóm đó có bao nhiêu bạn?", len(data), f"Dãy có {len(data)} điểm số, mỗi bạn một điểm, nên nhóm có {len(data)} bạn.")
     tb = D(sum(data)) / len(data)
     if tb != tb.quantize(D("0.01")): return b63(lv, r)
-    return so(f"Điểm kiểm tra môn Toán của các bạn trong một nhóm là: {s}. Tính điểm trung bình của nhóm.", tb, f"Tổng điểm {sum(data)} : {len(data)} bạn = {vn(tb)}.", "Cộng tất cả rồi chia cho số bạn.")
+    return so(f"Điểm kiểm tra môn Toán của các bạn trong một nhóm là: {s}. Tính điểm trung bình của nhóm.", tb, f"Tổng số điểm của nhóm là {sum(data)}. Nhóm có {len(data)} bạn. Điểm trung bình: {sum(data)} : {len(data)} = {vn(tb)}.", "Cộng tất cả rồi chia cho số bạn.")
 
 def b64(lv, r):  # Biểu đồ hình quạt tròn
     n = r.choice([20, 40, 50, 80, 200]); p = r.choice([10, 20, 25, 30, 40, 45, 50, 15])

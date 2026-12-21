@@ -6,7 +6,7 @@ from fractions import Fraction as F
 def vn(x):
     """Số kiểu Việt Nam: 1 234,5 (nhóm nghìn bằng dấu cách khi ≥ 10 000 hoặc có 4 chữ số như SGK: 1 000)."""
     if isinstance(x, F):
-        return f"{x.numerator}/{x.denominator}"
+        return str(x.numerator) if x.denominator == 1 else f"{x.numerator}/{x.denominator}"
     d = D(str(x))
     if d == d.to_integral_value():
         d = d.quantize(D(1))
