@@ -74,6 +74,7 @@ button.btn{background:var(--acc);border-color:var(--acc);color:#fff;text-align:c
 .the .vd{font-size:15px;color:var(--ink)}.the .vd b{color:#16a05d;margin-right:4px}
 .the .meo{font-size:15px;background:light-dark(#f3ecff,#2a2238);border-radius:8px;padding:6px 8px}.the .meo b{color:#8e5ed6;margin-right:4px}
 .hs{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin:0 2px}.ps{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;font-size:.9em}.ps span:first-child{border-bottom:2px solid currentColor;padding:0 3px}.hn{font-size:1.1em}
+.goiy{margin-top:6px;padding:8px 10px;border-radius:10px;background:light-dark(#eef5ff,#1d2740);color:var(--ink);font-weight:400;line-height:1.5}.goiy b{color:var(--acc);margin-right:4px}.goiy .b1{margin-top:4px}.goiy .b1 b{color:#16a05d}
 .ontap{margin-top:10px;border:2px dashed var(--star);border-radius:12px;padding:10px;background:light-dark(#fffbea,#2b2614)}.ontap .learn{margin:6px 0 8px}.ot-b{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}.moOn{margin-top:8px}.q.redo{outline:3px solid var(--star)}
 .the .mini .hinhbox{margin:0;padding:2px;background:transparent}.the .mini svg{max-width:200px !important}
 .levels{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin:6px 0 12px}
@@ -360,7 +361,7 @@ function runQuiz(box, qs, opt) {
     el.className = 'q ' + (ok ? 'ok' : 'no');
     if (ok) fb.innerHTML = `Đúng rồi! <span class="e">${esc(q.e || '')}</span>`;
     else if (final) fb.innerHTML = `${ok === null ? 'Chưa làm.' : 'Chưa đúng.'} Đáp án: ${esc(dapAn(q))}. <span class="e">${esc(q.e || '')}</span>`;
-    else fb.innerHTML = `Chưa đúng, thử lại nhé. <span class="e">Gợi ý: ${esc(q.g || 'Đọc lại đề bài.')}</span>`;
+    else fb.innerHTML = `Chưa đúng, con thử lại nhé.<div class="goiy"><b>💡 Gợi ý</b> ${esc(q.g || 'Con đọc lại đề xem đề cho biết gì và hỏi gì.')}${q.b1 ? `<div class="b1"><b>👉 Con bắt đầu từ</b> ${esc(q.b1)}</div>` : ''}</div>`;
     fb.className = 'fb ' + (ok ? 'ok' : 'no'); hienOn(i, !!ok); };
   const onTap = i => { const o = opt.on || {}, q = qs[i], ci = q.gn != null ? q.gn : o.gn, c = o.cards && ci != null ? o.cards[ci] : null;
     if (!c && !(o.hoc && o.hoc.length)) return '';

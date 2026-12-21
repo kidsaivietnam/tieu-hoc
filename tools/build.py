@@ -5,6 +5,7 @@ from cd1_3 import _b3fix
 from cd4_7 import *
 from cd8_11 import *
 from ghinho import G as GHINHO
+from goiy import lam_ro
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "../lop5/data/toan5"
 SO_CAU = {"de": 14, "vua": 14, "kho": 10}
@@ -217,7 +218,7 @@ def bank(bai, lv, seed):
         g = G[srcs[(tries - 1) % len(srcs)] if len(srcs) > 1 else srcs[0]]
         random.seed(r.random())
         q = g(lv, r)
-        q = tidy(q); key = q["q"] + json.dumps(q.get("h"), sort_keys=True)
+        q = lam_ro(tidy(q)); key = q["q"] + json.dumps(q.get("h"), sort_keys=True)
         if key in seen: continue
         check(q, bai, lv); seen.add(key); out.append(q)
     return out
