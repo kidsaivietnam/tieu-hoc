@@ -222,6 +222,21 @@ def bank(bai, lv, seed):
         check(q, bai, lv); seen.add(key); out.append(q)
     return out
 
+import re as _re
+from collections import Counter as _C
+_STOP = set("là của và có thì một các cho với được bao nhiêu số bằng hay hai ba rồi trong từ đó này nào cùng ra lại mỗi phần ví dụ con em".split())
+def _tok(t):
+    t = _re.sub(r"[{}|]", " ", str(t).lower())
+    return [w for w in _re.findall(r"[a-zà-ỹđ²³%]+", t) if w not in _STOP and len(w) > 1]
+def gan_the(q, cards):
+    qt = _C(_tok(q.get("q", "")) + _tok(q.get("g", "")) * 2 + _tok(q.get("e", "")))
+    best, bi = 0, None
+    for i, c in enumerate(cards):
+        ct = set(_tok(c["t"]) + _tok(c["f"]))
+        sc = sum(min(qt[w], 2) for w in ct) + 2 * sum(1 for w in set(_tok(c["t"])) if qt[w])
+        if sc > best: best, bi = sc, i
+    return bi if best >= 3 else None
+DEM = [0, 0]
 os.makedirs(OUT, exist_ok=True)
 tong = 0; thieu = []
 for ci, (ten, a, b, ghinho) in enumerate(CHUDE, 1):
@@ -232,7 +247,13 @@ for ci, (ten, a, b, ghinho) in enumerate(CHUDE, 1):
             e[lv] = bank(bai, lv, bai * 1000 + {"de": 1, "vua": 2, "kho": 3}[lv])
             tong += len(e[lv])
             if len(e[lv]) < 6: thieu.append((bai, lv, len(e[lv])))
+        cnt = _C()
+        for lv in ("de", "vua", "kho"):
+            for q in e[lv]:
+                gi = gan_the(q, GHINHO[ci]); DEM[1] += 1
+                if gi is not None: q["gn"] = gi; cnt[gi] += 1; DEM[0] += 1
+        if cnt: e["gn"] = cnt.most_common(1)[0][0]
         data["bai"][str(bai)] = e
     with open(f"{OUT}/cd{ci:02d}.json", "w") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-print("tổng câu:", tong, "| ít câu:", thieu)
+print("gắn thẻ:", DEM); print("tổng câu:", tong, "| ít câu:", thieu)

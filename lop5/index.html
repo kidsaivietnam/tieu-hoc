@@ -74,6 +74,7 @@ button.btn{background:var(--acc);border-color:var(--acc);color:#fff;text-align:c
 .the .vd{font-size:15px;color:var(--ink)}.the .vd b{color:#16a05d;margin-right:4px}
 .the .meo{font-size:15px;background:light-dark(#f3ecff,#2a2238);border-radius:8px;padding:6px 8px}.the .meo b{color:#8e5ed6;margin-right:4px}
 .hs{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin:0 2px}.ps{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;font-size:.9em}.ps span:first-child{border-bottom:2px solid currentColor;padding:0 3px}.hn{font-size:1.1em}
+.ontap{margin-top:10px;border:2px dashed var(--star);border-radius:12px;padding:10px;background:light-dark(#fffbea,#2b2614)}.ontap .learn{margin:6px 0 8px}.ot-b{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}.moOn{margin-top:8px}.q.redo{outline:3px solid var(--star)}
 .the .mini .hinhbox{margin:0;padding:2px;background:transparent}.the .mini svg{max-width:200px !important}
 .levels{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin:6px 0 12px}
 .lv{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;min-height:64px}
@@ -240,7 +241,7 @@ function bankLesson(s, n, l) {
       const cfg = LV[lv];
       let qs = cfg.mix ? Object.entries(cfg.mix).flatMap(([k2, c]) => pickN(b[k2], c).map(q => ({...q, lv: k2}))) : pickN(b[lv], cfg.n).map(q => ({...q, lv}));
       if (cfg.mix) qs = pickN(qs, qs.length);
-      runQuiz(document.getElementById('quiz'), qs, {test: tm.checked, phut: cfg.ph, key: s.id + '-' + n + '-' + lv, keyBai: s.id + '-' + n});
+      runQuiz(document.getElementById('quiz'), qs, {test: tm.checked, phut: cfg.ph, key: s.id + '-' + n + '-' + lv, keyBai: s.id + '-' + n, on: {hoc: b.hoc || [], cards: cd.ghinho, gn: b.gn}});
       document.getElementById('go').textContent = 'Làm đề khác';
       document.getElementById('quiz').scrollIntoView({behavior: 'smooth', block: 'start'});
     });
@@ -338,19 +339,19 @@ function runQuiz(box, qs, opt) {
   clearInterval(timerId);
   const ans = qs.map(() => null), state = qs.map(() => null);  // state: true/false sau khi chấm
   let done = false; const t0 = Date.now();
-  const body = (q, i) => {
+  const body = (q, i, test = opt.test) => {
     const lvt = q.lv ? `<span class="lvtag ${q.lv}">${LV[q.lv].ten}</span>` : '';
     let h = `<p>Câu ${i + 1}. ${esc(q.q)}${lvt}</p>` + (q.h ? HV(q.h) : '');
     if (q.t === 'mc') h += `<div class="opts">${q.o.map((o, j) => `<button class="o" data-i="${i}" data-v="${j}">${esc(o)}</button>`).join('')}</div>`;
     else if (q.t === 'ds') h += `<div class="dsbtn"><button class="o" data-i="${i}" data-v="1">Đúng</button><button class="o" data-i="${i}" data-v="0">Sai</button></div>`;
-    else if (q.t === 'so') h += `<div class="ans"><input id="in${i}" inputmode="decimal" autocomplete="off" placeholder="Nhập số" aria-label="Đáp án câu ${i + 1}">${q.dv ? `<span>${esc(q.dv)}</span>` : ''}${opt.test ? '' : `<button class="btn" data-chk="${i}">Kiểm tra</button>`}</div>`;
-    else if (q.t === 'ps') h += `<div class="ans"><input id="in${i}" autocomplete="off" placeholder="vd 3/4" aria-label="Phân số câu ${i + 1}">${opt.test ? '' : `<button class="btn" data-chk="${i}">Kiểm tra</button>`}</div><p class="small">Viết phân số dạng tử/mẫu, ví dụ 3/4${q.tg ? ' (tối giản)' : ''}.</p>`;
-    else if (q.t === 'nhieu') h += `<div class="ans">${q.o.map((o, j) => `<label>${esc(o)} <input class="sm" id="in${i}_${j}" inputmode="decimal" autocomplete="off"></label>`).join('')}${opt.test ? '' : `<button class="btn" data-chk="${i}">Kiểm tra</button>`}</div>`;
-    else if (q.t === 'xep') h += `<div class="chosen" id="ch${i}">Thứ tự con chọn: …</div><div class="seq">${q.o.map((o, j) => `<button class="o" data-x="${i}" data-v="${j}">${esc(o)}</button>`).join('')}</div><button class="btn ghost" data-rs="${i}">Chọn lại</button>${opt.test ? '' : ` <button class="btn" data-chk="${i}">Kiểm tra</button>`}`;
-    return `<div class="q" id="q${i}">${h}<div class="fb" id="fb${i}"></div></div>`;
+    else if (q.t === 'so') h += `<div class="ans"><input id="in${i}" inputmode="decimal" autocomplete="off" placeholder="Nhập số" aria-label="Đáp án câu ${i + 1}">${q.dv ? `<span>${esc(q.dv)}</span>` : ''}${test ? '' : `<button class="btn" data-chk="${i}">Kiểm tra</button>`}</div>`;
+    else if (q.t === 'ps') h += `<div class="ans"><input id="in${i}" autocomplete="off" placeholder="vd 3/4" aria-label="Phân số câu ${i + 1}">${test ? '' : `<button class="btn" data-chk="${i}">Kiểm tra</button>`}</div><p class="small">Viết phân số dạng tử/mẫu, ví dụ 3/4${q.tg ? ' (tối giản)' : ''}.</p>`;
+    else if (q.t === 'nhieu') h += `<div class="ans">${q.o.map((o, j) => `<label>${esc(o)} <input class="sm" id="in${i}_${j}" inputmode="decimal" autocomplete="off"></label>`).join('')}${test ? '' : `<button class="btn" data-chk="${i}">Kiểm tra</button>`}</div>`;
+    else if (q.t === 'xep') h += `<div class="chosen" id="ch${i}">Thứ tự con chọn: …</div><div class="seq">${q.o.map((o, j) => `<button class="o" data-x="${i}" data-v="${j}">${esc(o)}</button>`).join('')}</div><button class="btn ghost" data-rs="${i}">Chọn lại</button>${test ? '' : ` <button class="btn" data-chk="${i}">Kiểm tra</button>`}`;
+    return `<div class="q" id="q${i}">${h}<div class="fb" id="fb${i}"></div><div class="ontap" id="ot${i}" hidden></div></div>`;
   };
   box.innerHTML = (opt.test ? `<div class="timer" id="tmr"><span>Còn lại</span><span class="t" id="tt"></span><button class="btn" id="nop">Nộp bài</button></div>` : `<div class="score"><span class="stars" id="st"></span><span id="sc"></span></div>`)
-    + qs.map(body).join('') + (opt.test ? '' : '');
+    + qs.map((q, i) => body(q, i)).join('') + (opt.test ? '' : '');
   const read = i => { const q = qs[i];
     if (q.t === 'so' || q.t === 'ps') return document.getElementById('in' + i).value;
     if (q.t === 'nhieu') return q.o.map((_, j) => document.getElementById(`in${i}_${j}`).value);
@@ -360,31 +361,49 @@ function runQuiz(box, qs, opt) {
     if (ok) fb.innerHTML = `Đúng rồi! <span class="e">${esc(q.e || '')}</span>`;
     else if (final) fb.innerHTML = `${ok === null ? 'Chưa làm.' : 'Chưa đúng.'} Đáp án: ${esc(dapAn(q))}. <span class="e">${esc(q.e || '')}</span>`;
     else fb.innerHTML = `Chưa đúng, thử lại nhé. <span class="e">Gợi ý: ${esc(q.g || 'Đọc lại đề bài.')}</span>`;
-    fb.className = 'fb ' + (ok ? 'ok' : 'no'); };
+    fb.className = 'fb ' + (ok ? 'ok' : 'no'); hienOn(i, !!ok); };
+  const onTap = i => { const o = opt.on || {}, q = qs[i], ci = q.gn != null ? q.gn : o.gn, c = o.cards && ci != null ? o.cards[ci] : null;
+    if (!c && !(o.hoc && o.hoc.length)) return '';
+    return `<div class="ot-h"><b>📖 Ôn lại điểm này</b></div>${o.hoc && o.hoc.length ? `<ul class="learn">${o.hoc.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}${c ? theHtml(c, ci) : ''}
+      <div class="ot-b"><button class="btn ghost" data-an="${i}">Ẩn ôn tập</button> <button class="btn" data-lai="${i}">Làm lại câu này</button></div>`; };
+  const hienOn = (i, ok) => { const el = document.getElementById('ot' + i), q = document.getElementById('q' + i);
+    if (ok) { el.hidden = true; el.innerHTML = ''; const t = q.querySelector('.moOn'); if (t) t.remove(); return; }
+    const h = onTap(i); if (!h) return; el.innerHTML = h; el.hidden = false;
+    if (!q.querySelector('.moOn')) document.getElementById('fb' + i).insertAdjacentHTML('afterend', `<button class="btn ghost moOn" data-mo="${i}" hidden>📖 Xem ôn tập</button>`); };
+  const redo = new Set();
+  const lamLai = i => { redo.add(i); ans[i] = null; state[i] = state[i] === true ? true : false;
+    const old = document.getElementById('q' + i); old.outerHTML = body(qs[i], i, false);
+    const nq = document.getElementById('q' + i); nq.classList.add('redo'); nq.insertAdjacentHTML('afterbegin', '<p class="small"><b>Làm lại</b> – con đọc kỹ đề, nhớ điểm vừa ôn nhé.</p>');
+    const f = nq.querySelector('input'); (f || nq).scrollIntoView({behavior: 'smooth', block: 'center'}); if (f) f.focus({preventScroll: true}); };
   const score = () => { const n = qs.length, ok = state.filter(x => x === true).length, st = Math.round(ok / n * 5); return {n, ok, st}; };
   const save = st => { const kb = 'best-' + opt.key, cur = store.get(kb); if (cur == null || st > cur) store.set(kb, st);
     const kk = 'best-' + opt.keyBai, c2 = store.get(kk); if (c2 == null || st > c2) store.set(kk, st); };
-  const updPractice = () => { const {n, ok, st} = score(); document.getElementById('st').innerHTML = stars(st); document.getElementById('sc').textContent = `Đúng ${ok}/${n}`;
+  const updPractice = () => { if (opt.test) return; const {n, ok, st} = score(); document.getElementById('st').innerHTML = stars(st); document.getElementById('sc').textContent = `Đúng ${ok}/${n}`;
     if (state.every(x => x === true)) save(5); else save(st); };
-  const chkOne = i => { if (state[i] === true) return; const r = cham(qs[i], read(i)); if (r === null) return; if (!r) state[i] = state[i] === null ? false : state[i]; else state[i] = true; showFb(i, r, false); updPractice(); };
+  const chkOne = i => { if (!opt.test && state[i] === true) return; const r = cham(qs[i], read(i)); if (r === null) return; if (!opt.test) state[i] = r ? true : (state[i] === null ? false : state[i]); showFb(i, r, false); updPractice(); };
   box.onclick = e => {
-    const b = e.target.closest('button'); if (!b || done) return;
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.an != null) { const i = +b.dataset.an; document.getElementById('ot' + i).hidden = true; const m = document.querySelector(`[data-mo="${i}"]`); if (m) m.hidden = false; return; }
+    if (b.dataset.mo != null) { const i = +b.dataset.mo; document.getElementById('ot' + i).hidden = false; b.hidden = true; return; }
+    if (b.dataset.lai != null) return lamLai(+b.dataset.lai);
+    const qi = +(b.dataset.chk ?? b.dataset.i ?? b.dataset.x ?? b.dataset.rs ?? -1);
+    if (done && !redo.has(qi)) return;
     if (b.id === 'nop') return submit();
     if (b.dataset.chk != null) return chkOne(+b.dataset.chk);
     if (b.dataset.rs != null) { const i = +b.dataset.rs; ans[i] = []; document.getElementById('ch' + i).textContent = 'Thứ tự con chọn: …'; box.querySelectorAll(`[data-x="${i}"]`).forEach(x => x.disabled = false); return; }
     if (b.dataset.x != null) { const i = +b.dataset.x; ans[i] = (ans[i] || []).concat(+b.dataset.v); b.disabled = true;
       document.getElementById('ch' + i).textContent = 'Thứ tự con chọn: ' + ans[i].map(j => qs[i].o[j]).join(' < '); return; }
-    if (b.dataset.i != null) { const i = +b.dataset.i, q = qs[i]; if (!opt.test && state[i] === true) return;
+    if (b.dataset.i != null) { const i = +b.dataset.i, q = qs[i], tst = opt.test && !redo.has(i); if (!tst && !opt.test && state[i] === true) return;
       const v = q.t === 'ds' ? b.dataset.v === '1' : +b.dataset.v; ans[i] = v;
       box.querySelectorAll(`[data-i="${i}"]`).forEach(x => x.classList.remove('pick-ok', 'pick-no'));
-      if (opt.test) { box.querySelectorAll(`[data-i="${i}"]`).forEach(x => x.classList.toggle('sel', x === b)); return; }
-      const r = cham(q, v); b.classList.add(r ? 'pick-ok' : 'pick-no'); state[i] = r ? true : (state[i] === null ? false : state[i]); showFb(i, r, false); updPractice(); }
+      if (tst) { box.querySelectorAll(`[data-i="${i}"]`).forEach(x => x.classList.toggle('sel', x === b)); return; }
+      const r = cham(q, v); b.classList.add(r ? 'pick-ok' : 'pick-no'); if (!opt.test) state[i] = r ? true : (state[i] === null ? false : state[i]); showFb(i, r, false); updPractice(); }
   };
-  box.onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !opt.test) { const i = +e.target.id.slice(2).split('_')[0]; chkOne(i); } };
+  box.onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { const i = +e.target.id.slice(2).split('_')[0]; if (!opt.test || redo.has(i)) chkOne(i); } };
   function submit() {
     if (done) return; done = true; clearInterval(timerId);
     qs.forEach((q, i) => { const r = cham(q, read(i)); state[i] = r === true; showFb(i, r, true);
-      box.querySelectorAll(`#q${i} input, #q${i} button`).forEach(x => x.disabled = true); });
+      box.querySelectorAll(`#q${i} input, #q${i} .opts button, #q${i} .dsbtn button, #q${i} .seq button, #q${i} [data-rs]`).forEach(x => x.disabled = true); });
     const {n, ok, st} = score(); save(st);
     const used = Math.round((Date.now() - t0) / 1000);
     const tmr = document.getElementById('tmr'); tmr.classList.remove('low');
@@ -406,7 +425,7 @@ function oldLesson(s, l) {
   ${l.hoc ? `<section class="panel"><h2>Em đã học</h2><ul class="learn">${l.hoc.map(h => `<li>${esc(h)}</li>`).join('')}</ul></section>` : ''}
   ${l.luyen ? `<section class="panel"><h2>Luyện tập</h2><div id="quiz"></div></section>` : ''}`;
   attachVideo(l);
-  if (l.luyen) runQuiz(document.getElementById('quiz'), l.luyen, {test: false, key: l.id, keyBai: l.bai || l.id});
+  if (l.luyen) runQuiz(document.getElementById('quiz'), l.luyen, {test: false, key: l.id, keyBai: l.bai || l.id, on: {hoc: l.hoc || []}});
 }
 
 function route() { const h = location.hash.slice(1); clearInterval(timerId); window.scrollTo(0, 0);
