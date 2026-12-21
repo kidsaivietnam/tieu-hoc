@@ -118,7 +118,7 @@ const tags = l => (l.video ? '<span class="tag">Video</span>' : '') + (l.luyen &
 const BANK = {toan: 'data/toan5/'};
 const cache = {};
 function cdOfBai(s, n) { let k = 0; for (let i = 0; i < s.chude.length; i++) { k += s.chude[i][1].length; if (n <= k) return i + 1; } return 0; }
-const DATA_V = '20261221c';
+const DATA_V = '20261221d';
 function loadCd(mon, cd) {
   const url = BANK[mon] + 'cd' + String(cd).padStart(2, '0') + '.json';
   return cache[url] = cache[url] || fetch(url + '?v=' + DATA_V, {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); });
@@ -363,6 +363,8 @@ function runQuiz(box, qs, opt) {
     el.className = 'q ' + (ok ? 'ok' : 'no');
     if (ok) fb.innerHTML = `Đúng rồi! <span class="e">${esc(q.e || '')}</span>`;
     else if (final) fb.innerHTML = `${ok === null ? 'Chưa làm.' : 'Chưa đúng.'} Đáp án: ${esc(dapAn(q))}. <span class="e">${esc(q.e || '')}</span>`;
+    else if (q.t === 'ps' && (() => { const p = parsePs(read(i)); return p && p[1] && p[0] * q.a[1] === q.a[0] * p[1]; })())
+      fb.innerHTML = q.mau ? `Giá trị đúng rồi, nhưng đề yêu cầu phân số có mẫu số là ${q.mau}. Con viết lại nhé.` : `Kết quả đúng rồi, nhưng phân số chưa tối giản. Con rút gọn tiếp (chia cả tử số và mẫu số cho cùng một số) nhé.`;
     else fb.innerHTML = `Chưa đúng, con thử lại nhé.<div class="goiy"><b>💡 Gợi ý</b> ${esc(q.g || 'Con đọc lại đề xem đề cho biết gì và hỏi gì.')}${q.b1 ? `<div class="b1"><b>👉 Con bắt đầu từ</b> ${esc(q.b1)}</div>` : ''}</div>`;
     fb.className = 'fb ' + (ok ? 'ok' : 'no'); hienOn(i, !!ok); };
   const onTap = i => { const o = opt.on || {}, q = qs[i], ci = q.gc ? 0 : (q.gn != null ? q.gn : o.gn), c = q.gc || (o.cards && ci != null ? o.cards[ci] : null);

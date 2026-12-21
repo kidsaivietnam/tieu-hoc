@@ -135,8 +135,21 @@ def b5(lv, r):  # Ôn tập các phép tính với phân số
     return ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} : {c}/{d}", x / y, f"Nhân với phân số đảo ngược: {a}/{b} : {c}/{d} = {a}/{b} × {d}/{c} = {a*d}/{b*c}" + (f" = {vn(x/y)}." if F(a*d, b*c).denominator != b*c else "."), "Chia cho phân số = nhân với phân số đảo ngược.")
 
 def b6(lv, r):  # Cộng, trừ hai phân số khác mẫu
-    b, d = r.sample([2, 3, 4, 5, 6, 8, 9, 10, 12], 2); a, c = r.randint(1, b - 1), r.randint(1, d - 1)
+    from math import gcd
+    while True:
+        b, d = r.sample([2, 3, 4, 5, 6, 8, 9, 10, 12], 2); a, c = r.randint(1, b - 1), r.randint(1, d - 1)
+        if gcd(a, b) == 1 and gcd(c, d) == 1: break
     x, y = F(a, b), F(c, d)
+    m = b * d // gcd(b, d)
+    def buoc(dau, kq):
+        t1, t2 = a * (m // b), c * (m // d)
+        tu = t1 + t2 if dau == "+" else t1 - t2
+        s_ = f"Mẫu số chung là {m}. " if b != m and d != m else ""
+        doi = []
+        if b != m: doi.append(f"{a}/{b} = {t1}/{m}")
+        if d != m: doi.append(f"{c}/{d} = {t2}/{m}")
+        rg = f" = {vn(kq)}" if F(tu, m).denominator != m else ""
+        return f"{s_}Quy đồng mẫu số: {'; '.join(doi)}. Vậy {a}/{b} {dau} {c}/{d} = {t1}/{m} {dau} {t2}/{m} = {tu}/{m}{rg}."
     if lv == "kho":
         tong = F(r.randint(5, 7), 8)
         da = F(r.randint(1, 3), r.choice([3, 4, 8]))
@@ -144,8 +157,12 @@ def b6(lv, r):  # Cộng, trừ hai phân số khác mẫu
         return ps(f"Một vòi nước giờ đầu chảy được {vn(da)} bể, cả hai giờ chảy được {vn(tong)} bể. Giờ thứ hai chảy được mấy phần bể?", tong - da,
                   f"{vn(tong)} − {vn(da)} = {vn(tong-da)} (bể).", "Lấy cả hai giờ trừ giờ đầu.")
     if r.random() < 0.5 or x <= y:
-        return ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} + {c}/{d}", x + y, f"Quy đồng mẫu số rồi cộng: {a}/{b} + {c}/{d} = {vn(x+y)}.", "Quy đồng mẫu số trước.")
-    return ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} − {c}/{d}", x - y, f"Quy đồng mẫu số rồi trừ: {a}/{b} − {c}/{d} = {vn(x-y)}.", "Quy đồng mẫu số trước.")
+        q = ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} + {c}/{d}", x + y, buoc("+", x + y), "Quy đồng mẫu số trước.")
+        q["b1"] = f"{a}/{b} = ?/{m}" if b != m else f"{c}/{d} = ?/{m}"
+        return q
+    q = ps(f"Tính rồi rút gọn kết quả (nếu được): {a}/{b} − {c}/{d}", x - y, buoc("−", x - y), "Quy đồng mẫu số trước.")
+    q["b1"] = f"{a}/{b} = ?/{m}" if b != m else f"{c}/{d} = ?/{m}"
+    return q
 
 def b7(lv, r):  # Hỗn số — theo SGK Toán 5 KNTT bài 7 (trang 23–25): đọc, viết hỗn số; phần nguyên, phần phân số;
     # viết hỗn số thành tổng; chuyển hỗn số thành phân số thập phân. Không có so sánh hỗn số.

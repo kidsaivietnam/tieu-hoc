@@ -246,6 +246,7 @@ def lam_ro(q):
     if moi is None:
         moi = CON.get(g) or (("Con " + g[0].lower() + g[1:]) if re.match(VERB, g) else g)
     q["g"] = moi
+    if q.get("b1"): return q
     b = buoc_dau(q)
     if b and b.replace(" = ?", "") not in q["g"]:
         q["b1"] = b
