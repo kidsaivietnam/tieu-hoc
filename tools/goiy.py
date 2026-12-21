@@ -222,9 +222,11 @@ def lam_ro(q):
             if rep == "DOI":
                 m = re.match(pat, g)
                 if re.search(r"\d+ \S+ \d+ \S+ =", q["q"]):
-                    moi = f"Con nhớ {m.group(1)} = {m.group(2)}. Con đổi phần lẻ ra đơn vị cần tìm, rồi viết thành số thập phân."
+                    moi = f"Con nhớ {m.group(1)} = {m.group(2)}. Con đổi phần số đo lẻ (đơn vị bé) ra đơn vị cần tìm, rồi cộng với phần số đo đơn vị lớn để được số thập phân."
                 else:
-                    moi = f"Con nhớ {m.group(1)} = {m.group(2)}, rồi nhân số đề cho với số lần đó."
+                    n = m.group(2).split("=")[-1].strip().split(" ")
+                    so = " ".join(n[:-1])
+                    moi = f"Vì {m.group(1)} = {m.group(2)}, nên con lấy số đề cho nhân với {so}."
             else:
                 moi = re.sub(pat, rep, g)
             break
@@ -237,6 +239,10 @@ def lam_ro(q):
                f"Sau đó con viết thêm chữ số 0 vào bên phải {a} để được {a}0 và chia tiếp cho {b}; còn dư thì lại thêm 0 vào số dư rồi chia tiếp.")
         q["g"] = moi; q["b1"] = f"viết 0, vào thương, rồi tính {a}0 : {b} = ?"
         return q
+    m2 = re.search(r"Tính: (\d+),\d+ : (\d+)$", q["q"])
+    if m2 and int(m2.group(1)) < int(m2.group(2)) and moi and moi.startswith("Con chia phần nguyên"):
+        moi = (f"Phần nguyên {m2.group(1)} bé hơn {m2.group(2)} nên con viết 0 ở thương rồi viết dấu phẩy. "
+               "Sau đó con lấy cả số (bỏ dấu phẩy) chia tiếp như chia số tự nhiên.")
     if moi is None:
         moi = CON.get(g) or (("Con " + g[0].lower() + g[1:]) if re.match(VERB, g) else g)
     q["g"] = moi
