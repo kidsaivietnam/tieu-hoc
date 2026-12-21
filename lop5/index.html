@@ -81,13 +81,13 @@ button.btn{background:var(--acc);border-color:var(--acc);color:#fff;text-align:c
 .lv{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;min-height:64px}
 .lv b{display:block;font-size:18px}.lv span{font-size:13px;color:var(--mut)}.lv .best{color:var(--star);font-size:13px;font-weight:800}
 .lv[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
-.lv.de b{color:#16a05d}.lv.vua b{color:#1f6fd6}.lv.kho b{color:#d9412f}.lv.th b{color:#8e5ed6}
+.lv.de b{color:#16a05d}.lv.vua b{color:#1f6fd6}.lv.kho b{color:#d9412f}.lv.th b{color:#8e5ed6}.lv.loi b{color:#c76a00}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:4px 0 8px}
 .sw{display:inline-flex;align-items:center;gap:8px;font-weight:700;min-height:44px;cursor:pointer}.sw input{width:22px;height:22px}
 .timer{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:8px 14px;margin:10px 0;font-weight:800}
 .timer .t{font-size:24px;font-variant-numeric:tabular-nums}.timer.low{border-color:var(--bad)}.timer.low .t{color:var(--bad)}
 .q .lvtag{font-size:12px;font-weight:800;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle;color:#fff}
-.lvtag.de{background:#16a05d}.lvtag.vua{background:#1f6fd6}.lvtag.kho{background:#d9412f}
+.lvtag.de{background:#16a05d}.lvtag.vua{background:#1f6fd6}.lvtag.kho{background:#d9412f}.lvtag.loi{background:#c76a00}
 .ans label{display:inline-flex;align-items:center;gap:6px;font-weight:700}
 .ans input.sm{width:110px}
 .seq{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.seq .o{min-width:90px;text-align:center}.seq .o[disabled]{opacity:.35}
@@ -118,13 +118,13 @@ const tags = l => (l.video ? '<span class="tag">Video</span>' : '') + (l.luyen &
 const BANK = {toan: 'data/toan5/'};
 const cache = {};
 function cdOfBai(s, n) { let k = 0; for (let i = 0; i < s.chude.length; i++) { k += s.chude[i][1].length; if (n <= k) return i + 1; } return 0; }
-const DATA_V = '20261221b';
+const DATA_V = '20261221c';
 function loadCd(mon, cd) {
   const url = BANK[mon] + 'cd' + String(cd).padStart(2, '0') + '.json';
   return cache[url] = cache[url] || fetch(url + '?v=' + DATA_V, {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); });
 }
 /* Số câu và thời gian theo mức (lớp 5, 10–11 tuổi) */
-const LV = {de: {ten: 'Dễ', n: 10, ph: 10}, vua: {ten: 'Vừa', n: 10, ph: 15}, kho: {ten: 'Khó', n: 6, ph: 15}, th: {ten: 'Tổng hợp', n: 12, ph: 20, mix: {de: 4, vua: 5, kho: 3}}};
+const LV = {de: {ten: 'Dễ', n: 10, ph: 10}, vua: {ten: 'Vừa', n: 10, ph: 15}, kho: {ten: 'Khó', n: 6, ph: 15}, th: {ten: 'Tổng hợp', n: 12, ph: 25, mix: {de: 3, vua: 3, kho: 2, loi: 4}, mix0: {de: 4, vua: 5, kho: 3}}, loi: {ten: 'Toán có lời văn', n: 6, ph: 25}};
 const fmt = x => { let [i, f] = String(Math.round(x * 1e6) / 1e6).split('.'); if (i.replace('-', '').length >= 4) i = i.replace(/\B(?=(\d{3})+(?!\d))/g, ' '); return f ? i + ',' + f : i; };
 const pickN = (arr, n) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
 const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
@@ -224,7 +224,7 @@ function bankLesson(s, n, l) {
     document.getElementById('body').innerHTML = `
       <section class="panel"><h2>Em đã học</h2><ul class="learn">${hoc.map(h => `<li>${esc(h)}</li>`).join('')}</ul>${ghiNhoBox(cd)}</section>
       <section class="panel"><h2>Thực hành</h2>
-        <div class="levels" role="group" aria-label="Chọn mức">${Object.entries(LV).map(([key, v]) => { const best = store.get('best-' + s.id + '-' + n + '-' + key);
+        <div class="levels" role="group" aria-label="Chọn mức">${Object.entries(LV).filter(([key]) => key !== 'loi' || (b.loi && b.loi.length)).map(([key, v]) => { const best = store.get('best-' + s.id + '-' + n + '-' + key);
           return `<button class="lv ${key}" data-lv="${key}" aria-pressed="false"><b>${v.ten}</b><span>${v.n} câu · ${v.ph} phút</span>${best != null ? `<div class="best">${'★'.repeat(best)}${'☆'.repeat(5 - best)}</div>` : ''}</button>`; }).join('')}</div>
         <div class="bar"><label class="sw"><input type="checkbox" id="tm"> Đếm thời gian (làm bài kiểm tra)</label>
           <button class="btn" id="go">Bắt đầu</button></div>
@@ -241,8 +241,9 @@ function bankLesson(s, n, l) {
     tm.addEventListener('change', () => { store.set('timer', tm.checked); note(); });
     document.getElementById('go').addEventListener('click', () => {
       const cfg = LV[lv];
-      let qs = cfg.mix ? Object.entries(cfg.mix).flatMap(([k2, c]) => pickN(b[k2], c).map(q => ({...q, lv: k2}))) : pickN(b[lv], cfg.n).map(q => ({...q, lv}));
-      if (cfg.mix) qs = pickN(qs, qs.length);
+      const mix = cfg.mix && !(b.loi && b.loi.length) ? cfg.mix0 : cfg.mix;
+      let qs = mix ? Object.entries(mix).flatMap(([k2, c]) => pickN(b[k2], c).map(q => ({...q, lv: k2}))) : pickN(b[lv], cfg.n).map(q => ({...q, lv}));
+      if (mix) qs = pickN(qs, qs.length);
       runQuiz(document.getElementById('quiz'), qs, {test: tm.checked, phut: cfg.ph, key: s.id + '-' + n + '-' + lv, keyBai: s.id + '-' + n, on: {hoc: b.hoc || [], cards: cd.ghinho, gn: b.gn}});
       document.getElementById('go').textContent = 'Làm đề khác';
       document.getElementById('quiz').scrollIntoView({behavior: 'smooth', block: 'start'});

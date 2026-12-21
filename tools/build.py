@@ -6,6 +6,7 @@ from cd4_7 import *
 from cd8_11 import *
 from ghinho import G as GHINHO
 from goiy import lam_ro
+from loivan import LOI
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "../lop5/data/toan5"
 SO_CAU = {"de": 14, "vua": 14, "kho": 10}
@@ -224,6 +225,21 @@ def bank(bai, lv, seed):
         check(q, bai, lv); seen.add(key); out.append(q)
     return out
 
+def bank_loi(bai, seed, can=8):
+    """Bài toán có lời văn tổng hợp: lấy mẫu của bài này hoặc các bài nguồn (bài ôn tập)."""
+    srcs = [s for s in MIX.get(bai, [bai]) if s in LOI]
+    if not srcs: return []
+    r = random.Random(seed); out, seen, tries = [], set(), 0
+    mau = [(s, f) for s in srcs for f in LOI[s]]
+    while len(out) < can and tries < 400:
+        tries += 1
+        src, f = mau[(tries - 1) % len(mau)]
+        q = f(r); q["_src"] = src
+        q = lam_ro(tidy(q))
+        if q["q"] in seen: continue
+        check(q, bai, "loi"); seen.add(q["q"]); out.append(q)
+    return out
+
 import re as _re
 from collections import Counter as _C
 _STOP = set("là của và có thì một các cho với được bao nhiêu số bằng hay hai ba rồi trong từ đó này nào cùng ra lại mỗi phần ví dụ con em".split())
@@ -272,7 +288,7 @@ def gan_moi(q, ci):
     k, _ = gan_the(q, cards)
     c, t = ds[k if k is not None else 0]
     return c, _IDX[(c, t)]
-DEM = [0, 0]
+DEM = [0, 0]; DEM_LOI = []
 os.makedirs(OUT, exist_ok=True)
 tong = 0; thieu = []
 for ci, (ten, a, b, ghinho) in enumerate(CHUDE, 1):
@@ -283,8 +299,11 @@ for ci, (ten, a, b, ghinho) in enumerate(CHUDE, 1):
             e[lv] = bank(bai, lv, bai * 1000 + {"de": 1, "vua": 2, "kho": 3}[lv])
             tong += len(e[lv])
             if len(e[lv]) < 6: thieu.append((bai, lv, len(e[lv])))
+        loi = bank_loi(bai, bai * 1000 + 7)
+        if loi: e["loi"] = loi; tong += len(loi); DEM_LOI.append(bai)
         cnt = _C()
-        for lv in ("de", "vua", "kho"):
+        for lv in ("de", "vua", "kho", "loi"):
+            if lv not in e: continue
             for q in e[lv]:
                 cj, gi = gan_moi(q, ci); DEM[1] += 1
                 if gi is None: continue
@@ -295,4 +314,4 @@ for ci, (ten, a, b, ghinho) in enumerate(CHUDE, 1):
         data["bai"][str(bai)] = e
     with open(f"{OUT}/cd{ci:02d}.json", "w") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-print("gắn thẻ:", DEM); print("tổng câu:", tong, "| ít câu:", thieu)
+print("gắn thẻ:", DEM); print("bài có lời văn:", len(DEM_LOI), DEM_LOI); print("tổng câu:", tong, "| ít câu:", thieu)
