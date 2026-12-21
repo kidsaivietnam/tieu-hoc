@@ -212,12 +212,13 @@ def tidy(q):
 def bank(bai, lv, seed):
     r = random.Random(seed); out, seen, tries = [], set(), 0
     srcs = MIX.get(bai, [bai]); fixed = b24_fixed().get(lv, []) if bai == 24 else []
-    for q in fixed: q = tidy(q); check(q, bai, lv); out.append(q); seen.add(q["q"])
+    for q in fixed: q = lam_ro(tidy(q)); check(q, bai, lv); out.append(q); seen.add(q["q"])
     while len(out) < SO_CAU[lv] and tries < 600:
         tries += 1
-        g = G[srcs[(tries - 1) % len(srcs)] if len(srcs) > 1 else srcs[0]]
+        src = srcs[(tries - 1) % len(srcs)] if len(srcs) > 1 else srcs[0]
+        g = G[src]
         random.seed(r.random())
-        q = g(lv, r)
+        q = g(lv, r); q["_src"] = src
         q = lam_ro(tidy(q)); key = q["q"] + json.dumps(q.get("h"), sort_keys=True)
         if key in seen: continue
         check(q, bai, lv); seen.add(key); out.append(q)
@@ -229,14 +230,48 @@ _STOP = set("là của và có thì một các cho với được bao nhiêu s�
 def _tok(t):
     t = _re.sub(r"[{}|]", " ", str(t).lower())
     return [w for w in _re.findall(r"[a-zà-ỹđ²³%]+", t) if w not in _STOP and len(w) > 1]
+CHUNG = {"Kiểm tra lại"}
 def gan_the(q, cards):
     qt = _C(_tok(q.get("q", "")) + _tok(q.get("g", "")) * 2 + _tok(q.get("e", "")))
     best, bi = 0, None
     for i, c in enumerate(cards):
+        if c["t"] in CHUNG: continue
         ct = set(_tok(c["t"]) + _tok(c["f"]))
         sc = sum(min(qt[w], 2) for w in ct) + 2 * sum(1 for w in set(_tok(c["t"])) if qt[w])
         if sc > best: best, bi = sc, i
-    return bi if best >= 3 else None
+    return (bi, best) if best >= 3 else (None, 0)
+TAT_CA = [(ci, i, c) for ci in GHINHO for i, c in enumerate(GHINHO[ci])]
+# Bài gốc → các thẻ ghi nhớ đúng nội dung bài đó (chủ đề, tên thẻ). Bài không có thẻ phù hợp thì để trống.
+THE_BAI = {
+    1: [(1, "Đọc giá trị chữ số"), (1, "Làm tròn số")], 2: [(1, "Thứ tự tính")],
+    3: [(1, "Rút gọn phân số"), (1, "So sánh phân số khác mẫu")], 5: [(1, "Cộng, trừ phân số"), (1, "Nhân, chia phân số")],
+    6: [(1, "Cộng, trừ phân số")], 7: [(1, "Hỗn số")],
+    10: [(2, "Số thập phân"), (2, "Các hàng sau dấu phẩy")], 11: [(2, "So sánh"), (2, "Thêm số 0 ở cuối")],
+    12: [(2, "Đổi đơn vị")], 13: [(1, "Làm tròn số")],
+    15: [(3, "Ki-lô-mét vuông, héc-ta")], 16: [(3, "Bậc thang diện tích"), (3, "Lớn đổi ra bé")], 17: [(3, "Ki-lô-mét vuông, héc-ta")],
+    19: [(4, "Cộng, trừ")], 20: [(4, "Cộng, trừ")], 21: [(4, "Nhân")],
+    22: [(4, "Chia cho số tự nhiên"), (4, "Chia cho số thập phân")], 23: [(4, "× 10, 100, 1 000"), (4, ": 10, 100, 1 000")],
+    25: [(5, "Tam giác")], 26: [(5, "Hình thang")], 27: [(5, "Chu vi hình tròn"), (5, "Diện tích hình tròn")], 28: [(5, "Hình ghép")],
+    36: [(7, "Tỉ số"), (7, "Phần trăm")], 37: [(7, "Tỉ lệ bản đồ 1 : n")], 38: [(7, "Tổng – tỉ")], 39: [(7, "Hiệu – tỉ")],
+    40: [(7, "Tỉ số phần trăm")], 41: [(7, "Tìm p% của một số")], 43: [(7, "Tìm p% của một số")],
+    45: [(8, "Thể tích")], 46: [(8, "Bậc thang thể tích")], 47: [(8, "Bậc thang thể tích")],
+    49: [(9, "Hình hộp chữ nhật"), (9, "Hình lập phương"), (9, "Hình trụ trải ra")], 50: [(9, "Hình hộp chữ nhật")],
+    51: [(9, "Hình lập phương")], 52: [(9, "Thể tích hình hộp")], 53: [(9, "Thể tích lập phương")], 54: [(9, "Thể tích hình hộp"), (8, "Lít")],
+    56: [(10, "Đổi thời gian")], 57: [(10, "Cộng, trừ thời gian")], 58: [(10, "Cộng, trừ thời gian"), (10, "Đổi thời gian")],
+    59: [(10, "Ba công thức chuyển động")], 60: [(10, "Ba công thức chuyển động")], 61: [(10, "Đơn vị phải khớp"), (10, "Ba công thức chuyển động")],
+    63: [(11, "Kiểm đếm")], 64: [(11, "Biểu đồ hình quạt")], 65: [(11, "Tỉ số lặp lại")],
+}
+_IDX = {(ci, c["t"]): i for ci in GHINHO for i, c in enumerate(GHINHO[ci])}
+for v in THE_BAI.values():
+    for k in v: assert k in _IDX, k
+def gan_moi(q, ci):
+    """Thẻ ghi nhớ của đúng bài gốc sinh ra câu; nhiều thẻ thì chọn thẻ khớp từ khoá nhất."""
+    ds = THE_BAI.get(q.pop("_src", None), [])
+    if not ds: return ci, None
+    cards = [GHINHO[c][_IDX[(c, t)]] for c, t in ds]
+    k, _ = gan_the(q, cards)
+    c, t = ds[k if k is not None else 0]
+    return c, _IDX[(c, t)]
 DEM = [0, 0]
 os.makedirs(OUT, exist_ok=True)
 tong = 0; thieu = []
@@ -251,8 +286,11 @@ for ci, (ten, a, b, ghinho) in enumerate(CHUDE, 1):
         cnt = _C()
         for lv in ("de", "vua", "kho"):
             for q in e[lv]:
-                gi = gan_the(q, GHINHO[ci]); DEM[1] += 1
-                if gi is not None: q["gn"] = gi; cnt[gi] += 1; DEM[0] += 1
+                cj, gi = gan_moi(q, ci); DEM[1] += 1
+                if gi is None: continue
+                DEM[0] += 1
+                if cj == ci: q["gn"] = gi; cnt[gi] += 1
+                else: q["gc"] = GHINHO[cj][gi]
         if cnt: e["gn"] = cnt.most_common(1)[0][0]
         data["bai"][str(bai)] = e
     with open(f"{OUT}/cd{ci:02d}.json", "w") as f:

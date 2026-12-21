@@ -230,6 +230,13 @@ def lam_ro(q):
             break
     if not g:
         moi = mac_dinh(q)
+    m = re.search(r"Tính: (\d+) : (\d+) \(thương là số thập phân\)", q["q"])
+    if m and int(m.group(1)) < int(m.group(2)):
+        a, b = m.groups()
+        moi = (f"Vì {a} bé hơn {b} nên phần nguyên của thương là 0: con viết 0 rồi viết dấu phẩy vào thương. "
+               f"Sau đó con viết thêm chữ số 0 vào bên phải {a} để được {a}0 và chia tiếp cho {b}; còn dư thì lại thêm 0 vào số dư rồi chia tiếp.")
+        q["g"] = moi; q["b1"] = f"viết 0, vào thương, rồi tính {a}0 : {b} = ?"
+        return q
     if moi is None:
         moi = CON.get(g) or (("Con " + g[0].lower() + g[1:]) if re.match(VERB, g) else g)
     q["g"] = moi

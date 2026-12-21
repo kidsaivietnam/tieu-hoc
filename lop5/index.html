@@ -118,9 +118,10 @@ const tags = l => (l.video ? '<span class="tag">Video</span>' : '') + (l.luyen &
 const BANK = {toan: 'data/toan5/'};
 const cache = {};
 function cdOfBai(s, n) { let k = 0; for (let i = 0; i < s.chude.length; i++) { k += s.chude[i][1].length; if (n <= k) return i + 1; } return 0; }
+const DATA_V = '20261221b';
 function loadCd(mon, cd) {
   const url = BANK[mon] + 'cd' + String(cd).padStart(2, '0') + '.json';
-  return cache[url] = cache[url] || fetch(url).then(r => { if (!r.ok) throw 0; return r.json(); });
+  return cache[url] = cache[url] || fetch(url + '?v=' + DATA_V, {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); });
 }
 /* Số câu và thời gian theo mức (lớp 5, 10–11 tuổi) */
 const LV = {de: {ten: 'Dễ', n: 10, ph: 10}, vua: {ten: 'Vừa', n: 10, ph: 15}, kho: {ten: 'Khó', n: 6, ph: 15}, th: {ten: 'Tổng hợp', n: 12, ph: 20, mix: {de: 4, vua: 5, kho: 3}}};
@@ -363,7 +364,7 @@ function runQuiz(box, qs, opt) {
     else if (final) fb.innerHTML = `${ok === null ? 'Chưa làm.' : 'Chưa đúng.'} Đáp án: ${esc(dapAn(q))}. <span class="e">${esc(q.e || '')}</span>`;
     else fb.innerHTML = `Chưa đúng, con thử lại nhé.<div class="goiy"><b>💡 Gợi ý</b> ${esc(q.g || 'Con đọc lại đề xem đề cho biết gì và hỏi gì.')}${q.b1 ? `<div class="b1"><b>👉 Con bắt đầu từ</b> ${esc(q.b1)}</div>` : ''}</div>`;
     fb.className = 'fb ' + (ok ? 'ok' : 'no'); hienOn(i, !!ok); };
-  const onTap = i => { const o = opt.on || {}, q = qs[i], ci = q.gn != null ? q.gn : o.gn, c = o.cards && ci != null ? o.cards[ci] : null;
+  const onTap = i => { const o = opt.on || {}, q = qs[i], ci = q.gc ? 0 : (q.gn != null ? q.gn : o.gn), c = q.gc || (o.cards && ci != null ? o.cards[ci] : null);
     if (!c && !(o.hoc && o.hoc.length)) return '';
     return `<div class="ot-h"><b>📖 Ôn lại điểm này</b></div>${o.hoc && o.hoc.length ? `<ul class="learn">${o.hoc.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}${c ? theHtml(c, ci) : ''}
       <div class="ot-b"><button class="btn ghost" data-an="${i}">Ẩn ôn tập</button> <button class="btn" data-lai="${i}">Làm lại câu này</button></div>`; };
