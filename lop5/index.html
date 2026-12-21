@@ -75,6 +75,18 @@ button.btn{background:var(--acc);border-color:var(--acc);color:#fff;text-align:c
 .the .meo{font-size:15px;background:light-dark(#f3ecff,#2a2238);border-radius:8px;padding:6px 8px}.the .meo b{color:#8e5ed6;margin-right:4px}
 .hs{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin:0 2px}.ps{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;font-size:.9em}.ps span:first-child{border-bottom:2px solid currentColor;padding:0 3px}.hn{font-size:1.1em}
 .goiy{margin-top:6px;padding:8px 10px;border-radius:10px;background:light-dark(#eef5ff,#1d2740);color:var(--ink);font-weight:400;line-height:1.5}.goiy b{color:var(--acc);margin-right:4px}.goiy .b1{margin-top:4px}.goiy .b1 b{color:#16a05d}
+#mung{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(10,15,30,.45);animation:mungIn .3s ease}
+#mung canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mung-the{position:relative;background:var(--card);border-radius:24px;padding:24px 22px;text-align:center;max-width:min(88vw,360px);box-shadow:0 20px 60px rgba(0,0,0,.35);animation:mungNay .7s cubic-bezier(.2,1.6,.4,1)}
+.mung-cup{font-size:72px;line-height:1;animation:mungLac 1.2s ease-in-out infinite}
+.mung-sao{margin:8px 0 4px;font-size:28px}.mung-sao span{display:inline-block;opacity:0;animation:mungSao .5s forwards}
+.mung-sao span:nth-child(1){animation-delay:.3s}.mung-sao span:nth-child(2){animation-delay:.45s}.mung-sao span:nth-child(3){animation-delay:.6s}.mung-sao span:nth-child(4){animation-delay:.75s}.mung-sao span:nth-child(5){animation-delay:.9s}
+.mung-the h2{margin:6px 0;font-size:26px;color:#e0479e;background:linear-gradient(90deg,#ff5a5f,#ffb400,#00c2a8,#1f6fd6,#8e5ed6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mung-the p{margin:0 0 14px;font-size:18px}
+@keyframes mungIn{from{opacity:0}}@keyframes mungNay{from{transform:scale(.3);opacity:0}}
+@keyframes mungLac{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.12)}}
+@keyframes mungSao{from{transform:scale(0) rotate(-180deg);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.mung-cup,.mung-the,.mung-sao span{animation:none;opacity:1}}
 .ontap{margin-top:10px;border:2px dashed var(--star);border-radius:12px;padding:10px;background:light-dark(#fffbea,#2b2614)}.ontap .learn{margin:6px 0 8px}.ot-b{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}.moOn{margin-top:8px}.q.redo{outline:3px solid var(--star)}
 .the .mini .hinhbox{margin:0;padding:2px;background:transparent}.the .mini svg{max-width:200px !important}
 .levels{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin:6px 0 12px}
@@ -342,10 +354,52 @@ const HV = (() => {
 window.HV = HV;
 /* ---------- Chạy một đề ---------- */
 let timerId = null;
+/* ---------- Chúc mừng khi đúng hết (kể cả làm lại) ---------- */
+function chucMung(n) {
+  const old = document.getElementById('mung'); if (old) old.remove();
+  const loi = ['Tuyệt vời quá!', 'Giỏi lắm con ơi!', 'Xuất sắc!', 'Con làm được rồi!', 'Siêu quá đi!'];
+  const el = document.createElement('div'); el.id = 'mung'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Chúc mừng');
+  el.innerHTML = `<canvas></canvas><div class="mung-the"><div class="mung-cup">🏆</div>
+    <div class="mung-sao">${'<span>⭐</span>'.repeat(5)}</div>
+    <h2>${loi[Math.floor(Math.random() * loi.length)]}</h2>
+    <p>Con đã làm đúng <b>${n}/${n}</b> câu!</p>
+    <button class="btn" id="mungDong">Tiếp tục học 🎉</button></div>`;
+  document.body.appendChild(el);
+  const giam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // pháo giấy
+  const cv = el.querySelector('canvas'), cx = cv.getContext('2d'); let W, H, raf;
+  const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; }; size(); addEventListener('resize', size);
+  const mau = ['#ff5a5f', '#ffb400', '#00c2a8', '#1f6fd6', '#8e5ed6', '#ff7ac6', '#4cd964'];
+  const ps = [];
+  const ban = (x, y, k) => { for (let j = 0; j < k; j++) { const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 9;
+    ps.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6, r: 4 + Math.random() * 6, c: mau[j % mau.length], g: Math.random() * 6, sp: (Math.random() - .5) * .3, hinh: j % 3, life: 0}); } };
+  if (!giam) { ban(W * .2, H * .45, 90); ban(W * .8, H * .45, 90); setTimeout(() => ban(W * .5, H * .3, 120), 450); setTimeout(() => { ban(W * .3, H * .25, 70); ban(W * .7, H * .25, 70); }, 900); }
+  const ve = () => { cx.clearRect(0, 0, W, H);
+    for (const p of ps) { p.vy += .22; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.g += p.sp; p.life++;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.g); cx.fillStyle = p.c; cx.globalAlpha = Math.max(0, 1 - p.life / 220);
+      if (p.hinh === 0) cx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+      else if (p.hinh === 1) { cx.beginPath(); cx.arc(0, 0, p.r / 1.3, 0, 7); cx.fill(); }
+      else { cx.beginPath(); for (let k = 0; k < 5; k++) { const a = k * 1.2566 - 1.5708; cx.lineTo(Math.cos(a) * p.r * 1.2, Math.sin(a) * p.r * 1.2); cx.lineTo(Math.cos(a + .628) * p.r * .5, Math.sin(a + .628) * p.r * .5); } cx.fill(); }
+      cx.restore(); }
+    for (let k = ps.length - 1; k >= 0; k--) if (ps[k].life > 220 || ps[k].y > H + 40) ps.splice(k, 1);
+    raf = requestAnimationFrame(ve); };
+  if (!giam) ve();
+  // tiếng kèn vui (nhỏ, ngắn)
+  try { const ac = new (window.AudioContext || window.webkitAudioContext)(), t = ac.currentTime;
+    [[523, 0], [659, .12], [784, .24], [1047, .38], [784, .56], [1047, .7]].forEach(([f, d]) => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.18, t + d + .02); g.gain.exponentialRampToValueAtTime(.001, t + d + .35);
+      o.connect(g).connect(ac.destination); o.start(t + d); o.stop(t + d + .4); });
+  } catch (e) {}
+  const dong = () => { cancelAnimationFrame(raf); removeEventListener('resize', size); el.remove(); };
+  el.querySelector('#mungDong').onclick = dong; el.addEventListener('click', e => { if (e.target === el || e.target === cv) dong(); });
+  el.querySelector('#mungDong').focus();
+}
+
 function runQuiz(box, qs, opt) {
   clearInterval(timerId);
   const ans = qs.map(() => null), state = qs.map(() => null);  // state: true/false sau khi chấm
-  let done = false; const t0 = Date.now();
+  let done = false; const t0 = Date.now(); const dung = qs.map(() => false); let daMung = false;
   const body = (q, i, test = opt.test) => {
     const lvt = q.lv ? `<span class="lvtag ${q.lv}">${LV[q.lv].ten}</span>` : '';
     let h = `<p>Câu ${i + 1}. ${phanSo(q.q)}${lvt}</p>` + (q.h ? HV(q.h) : '');
@@ -370,7 +424,8 @@ function runQuiz(box, qs, opt) {
     else if (q.t === 'ps' && (() => { const p = parsePs(read(i)); return p && p[1] && p[0] * q.a[1] === q.a[0] * p[1]; })())
       fb.innerHTML = q.mau ? `Giá trị đúng rồi, nhưng đề yêu cầu phân số có mẫu số là ${q.mau}. Con viết lại nhé.` : `Kết quả đúng rồi, nhưng phân số chưa tối giản. Con rút gọn tiếp (chia cả tử số và mẫu số cho cùng một số) nhé.`;
     else fb.innerHTML = `Chưa đúng, con thử lại nhé.<div class="goiy"><b>💡 Gợi ý</b> ${esc(q.g || 'Con đọc lại đề xem đề cho biết gì và hỏi gì.')}${q.b1 ? `<div class="b1"><b>👉 Con bắt đầu từ</b> ${esc(q.b1)}</div>` : ''}</div>`;
-    fb.className = 'fb ' + (ok ? 'ok' : 'no'); hienOn(i, !!ok); };
+    fb.className = 'fb ' + (ok ? 'ok' : 'no'); hienOn(i, !!ok);
+    if (ok === true) { dung[i] = true; if (!daMung && dung.every(Boolean)) { daMung = true; setTimeout(() => chucMung(qs.length), 500); } } };
   const onTap = i => { const o = opt.on || {}, q = qs[i], ci = q.gc ? 0 : (q.gn != null ? q.gn : o.gn), c = q.gc || (o.cards && ci != null ? o.cards[ci] : null);
     if (!c && !(o.hoc && o.hoc.length)) return '';
     return `<div class="ot-h"><b>📖 Ôn lại điểm này</b></div>${o.hoc && o.hoc.length ? `<ul class="learn">${o.hoc.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}${c ? theHtml(c, ci) : ''}
