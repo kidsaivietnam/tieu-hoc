@@ -24,7 +24,7 @@ G = {
 ],
 3: [
  {"t": "Ki-lô-mét vuông, héc-ta", "f": "1 km² = 100 ha; 1 ha = 10 000 m²", "vd": "3 km² = 300 ha"},
- {"t": "Bậc thang diện tích", "f": "Mỗi bậc gấp 100 lần", "vd": "km² → hm² → dam² → m² → dm² → cm² → mm²", "meo": "Diện tích: nhảy 2 chữ số mỗi bậc"},
+ {"t": "Bậc thang diện tích", "f": "m² → dm² → cm² → mm²: mỗi bậc gấp 100 lần", "vd": "2 m² = 200 dm²; 2 m² 5 dm² = 205 dm²", "meo": "Lớn ra bé thì nhân 100, bé ra lớn thì chia 100"},
  {"t": "Lớn đổi ra bé", "f": "Lớn → bé: nhân. Bé → lớn: chia", "vd": "5 m² = 500 dm²; 800 cm² = 8 dm²"},
 ],
 4: [

@@ -236,7 +236,6 @@ def b13(lv, r):  # Làm tròn số thập phân
     return so(f"Làm tròn số {vn(x)} đến hàng {h}.", a, f"Xét chữ số ngay sau hàng {h}: từ 5 trở lên thì tăng 1. Kết quả {vn(a)}.", "Nhìn chữ số ngay sau hàng cần làm tròn.")
 
 # ===================== CHỦ ĐỀ 3. ĐƠN VỊ ĐO DIỆN TÍCH =====================
-DT = [("km²", D(10**6)), ("hm²", D(10**4)), ("dam²", D(100)), ("m²", D(1)), ("dm²", D("0.01")), ("cm²", D("0.0001")), ("mm²", D("0.000001"))]
 
 def b15(lv, r):  # Ki-lô-mét vuông. Héc-ta
     k = r.randint(0, 3)
@@ -250,14 +249,30 @@ def b15(lv, r):  # Ki-lô-mét vuông. Héc-ta
     return so(f"Một khu đất hình chữ nhật dài {a} m, rộng {b} m. Diện tích khu đất là bao nhiêu héc-ta?", D(a * b) / 10000,
               f"{a} × {b} = {vn(a*b)} (m²) = {vn(D(a*b)/10000)} ha.", "Tính m² rồi đổi ra ha.", "ha")
 
+# Theo SGK Toán 5 KNTT bài 16: đổi giữa km², ha, m², dm², cm², mm² (không dùng dam², hm²).
+CAP_DT = [("km²", "ha", 100), ("ha", "m²", 10000), ("m²", "dm²", 100), ("dm²", "cm²", 100), ("cm²", "mm²", 100)]
+
 def b16(lv, r):  # Các đơn vị đo diện tích
-    i = r.randint(0, 4); j = min(6, i + (1 if lv == "de" else r.randint(1, 2)))
-    n = r.randint(2, 90)
+    if lv == "kho" and r.random() < 0.6:  # số đo có hai đơn vị, như SGK: 2 m² 5 dm² = 205 dm²
+        lon, be, k = r.choice(CAP_DT[2:])
+        a, b = r.randint(2, 40), r.randint(1, 99)
+        return so(f"{a} {lon} {b} {be} = ? {be}", a * k + b,
+                  f"{a} {lon} = {vn(a*k)} {be}; {vn(a*k)} + {b} = {vn(a*k+b)} ({be}).",
+                  f"Vì 1 {lon} = {vn(k)} {be}, nên con đổi {a} {lon} ra {be} rồi cộng thêm {b} {be}.", be)
+    if lv == "de":
+        lon, be, k = r.choice(CAP_DT[2:] + CAP_DT[:1])
+    else:
+        lon, be, k = r.choice(CAP_DT)
+        if r.random() < 0.3:  # hai bậc: m² → cm²
+            lon, be, k = "m²", "cm²", 10000
     if r.random() < 0.5:
-        v = D(n) * DT[i][1] / DT[j][1]
-        return so(f"{n} {DT[i][0]} = ? {DT[j][0]}", v, f"Hai đơn vị diện tích liền nhau gấp 100 lần: {n} {DT[i][0]} = {vn(v)} {DT[j][0]}.", "Mỗi đơn vị gấp 100 lần đơn vị liền sau.", DT[j][0])
-    v = D(n) * DT[j][1] / DT[i][1]
-    return so(f"{n} {DT[j][0]} = ? {DT[i][0]}", v, f"Đổi đơn vị bé ra lớn: chia cho {vn(DT[i][1]/DT[j][1])}. {n} {DT[j][0]} = {vn(v)} {DT[i][0]}.", "Mỗi đơn vị bằng 1/100 đơn vị liền trước.", DT[i][0])
+        n = r.randint(2, 90); v = n * k
+        return so(f"{n} {lon} = ? {be}", v, f"1 {lon} = {vn(k)} {be} nên {n} {lon} = {vn(v)} {be}.",
+                  f"Vì 1 {lon} = {vn(k)} {be}, nên khi đổi {lon} ra {be} con nhân với {vn(k)}.", be)
+    n = r.randint(1, 90) * k if lv == "de" or r.random() < 0.6 else r.randint(101, 990) * (k // 100)
+    v = D(n) / k
+    return so(f"{vn(n)} {be} = ? {lon}", v, f"{vn(n)} : {vn(k)} = {vn(v)} ({lon}).",
+              f"Vì 1 {lon} = {vn(k)} {be}, nên khi đổi {be} ra {lon} con chia cho {vn(k)}.", lon)
 
 def b17(lv, r):  # Thực hành và trải nghiệm với đơn vị đo
     k = r.randint(0, 2)

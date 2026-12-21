@@ -38,7 +38,7 @@ CHUDE = [  # (tên, bài từ..đến, điểm cần ghi nhớ)
    "Làm tròn: xét chữ số ngay sau hàng cần làm tròn; từ 5 trở lên thì cộng thêm 1."]),
  ("Một số đơn vị đo diện tích", 15, 18, [
    "1 km² = 100 ha; 1 ha = 10 000 m².",
-   "Hai đơn vị đo diện tích liền nhau gấp, kém nhau 100 lần: km², hm², dam², m², dm², cm², mm².",
+   "Các đơn vị đo diện tích: km², ha, m², dm², cm², mm². 1 km² = 100 ha; 1 ha = 10 000 m²; 1 m² = 100 dm²; 1 dm² = 100 cm²; 1 cm² = 100 mm².",
    "Đổi đơn vị lớn ra bé: nhân; đơn vị bé ra lớn: chia."]),
  ("Các phép tính với số thập phân", 19, 24, [
    "Cộng, trừ: đặt tính sao cho các dấu phẩy thẳng cột; thiếu chữ số thì thêm 0.",
