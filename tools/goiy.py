@@ -204,7 +204,7 @@ def buoc_dau(q):
         return None
     for part in re.split(r"(?<=[.;])\s+", e):
         part = part.strip().rstrip(".;")
-        if "=" not in part:
+        if "=" not in part or part.startswith("Tổng điểm"):
             continue
         left = part.split("=")[0].rstrip()
         expr = re.sub(r"^[^\d(]*?:\s", "", left)
